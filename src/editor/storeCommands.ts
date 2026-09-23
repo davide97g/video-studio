@@ -15,6 +15,7 @@ import type {
   KeyframeEasing,
   KeyframeProp,
   Marker,
+  MarkerColor,
   MediaAsset,
   MediaAssetRelinkPatch,
   MediaRelinkResult,
@@ -110,6 +111,8 @@ export interface EditorCommands {
   setItemEffects: (id: string, effects: ClipEffect[], defs?: SerializableFxDef[]) => void;
   /** Set playback speed and retime the clip while preserving its media span. */
   setItemSpeed: (id: string, rate: number) => void;
+  /** Clip colour flag for one or more clips; null clears it. */
+  setItemColor: (ids: string[], color: MarkerColor | null) => void;
   /** replace a clip (MG/text) with a baked video at src, keeping its slot (convert to video)*/
   replaceItemMedia: (id: string, src: string) => void;
   /** Add a ruler/clip marker at a frame and return its id. */
@@ -133,7 +136,7 @@ export interface EditorCommands {
   splitItem: (id: string, atFrame: number) => void;
   clearTimeline: () => void;
   setAspect: (width: number, height: number, fit?: AspectFit) => void;
-  toggleTrackFlag: (track: TrackId, flag: 'hidden' | 'muted' | 'collapsed' | 'locked') => void;
+  toggleTrackFlag: (track: TrackId, flag: 'hidden' | 'muted' | 'solo' | 'collapsed' | 'locked') => void;
   createTrack: (kind: TrackKind, opts?: { name?: string; role?: TrackFlags['role']; order?: number; audioRouting?: TrackFlags['audioRouting'] }) => TrackId;
   createCaptionTrack: (captions: CaptionsData, opts?: { name?: string; order?: number }) => TrackId;
   updateTrack: (track: TrackId, patch: TrackUpdate) => void;
@@ -143,6 +146,8 @@ export interface EditorCommands {
   updateCaptions: (patch: Partial<CaptionsData>, track?: TrackId) => void;
   /** Global caption-system switch: captions off also hides on-screen text clips. */
   setCaptionsHidden: (hidden: boolean) => void;
+  /** DaVinci-style timeline toggles: linked selection and position lock. */
+  setTimelineLocks: (patch: { linkedSelection?: boolean; positionLocked?: boolean }) => void;
   /** Toggle/configure the text watermark overlay with a partial, undoable update. */
   updateWatermark: (patch: Partial<Watermark>) => void;
   setItemTranscript: (id: string, words: TranscriptWord[]) => void;

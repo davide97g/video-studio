@@ -7,12 +7,19 @@ const unique = (ids: readonly string[]): string[] => [...new Set(ids)];
 const LINKED_MODES: ReadonlySet<TimelineLinkMode> = new Set(['linked']);
 const MOVE_LOCK_MODES: ReadonlySet<TimelineLinkMode> = new Set(['linked', 'sync-lock']);
 
+type LinkState = Pick<TimelineState, 'linkGroups' | 'linkedSelection'>;
+
 function memberIds(
-  state: Pick<TimelineState, 'linkGroups'>,
+  state: LinkState,
   seeds: readonly string[],
   modes: ReadonlySet<TimelineLinkMode>,
 ): string[] {
   const result = new Set(seeds);
+  // Linked selection off: 'linked' groups stay intact but stop expanding edits.
+  if (state.linkedSelection === false) {
+    modes = new Set([...modes].filter((mode) => mode !== 'linked'));
+    if (!modes.size) return [...result];
+  }
   let changed = true;
   while (changed) {
     changed = false;
@@ -28,11 +35,11 @@ function memberIds(
   return [...result];
 }
 
-export function linkedItemIds(state: Pick<TimelineState, 'linkGroups'>, seeds: readonly string[]): string[] {
+export function linkedItemIds(state: LinkState, seeds: readonly string[]): string[] {
   return memberIds(state, seeds, LINKED_MODES);
 }
 
-export function moveLockedItemIds(state: Pick<TimelineState, 'linkGroups'>, seeds: readonly string[]): string[] {
+export function moveLockedItemIds(state: LinkState, seeds: readonly string[]): string[] {
   return memberIds(state, seeds, MOVE_LOCK_MODES);
 }
 
@@ -89,6 +96,7 @@ export function unlinkItems(
 }
 
 function locked(state: TimelineState, ids: ReadonlySet<string>, destinationTrack?: TrackId): boolean {
+  if (state.positionLocked) return true;
   if (destinationTrack && state.tracks?.[destinationTrack]?.locked) return true;
   return state.items.some((item) => ids.has(item.id) && state.tracks?.[item.track]?.locked);
 }
@@ -199,6 +207,7 @@ export function applyRippleShifts(
   initial: ReadonlyMap<string, number>,
   protectedIds: ReadonlySet<string> = new Set<string>(),
 ): TimelineState | null {
+  if (state.positionLocked) return null;
   const shifts = expandSyncLockShifts(state, initial);
   if (!shifts) return null;
   for (const item of state.items) {
@@ -225,6 +234,7 @@ export function removeItemsWithGroups(
   const removeIds = new Set(linkedItemIds(state, seedIds));
   const removed = state.items.filter((item) => removeIds.has(item.id));
   if (!removed.length || removed.some((item) => state.tracks?.[item.track]?.locked)) return state;
+  if (ripple && state.positionLocked) return state;
 
   let next: TimelineState = { ...state, items: state.items.filter((item) => !removeIds.has(item.id)) };
   if (ripple) {

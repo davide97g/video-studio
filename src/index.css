@@ -878,7 +878,8 @@ button, input, select { font: inherit; }
 .cc-aspect-select select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
 .cc-caption-toggle { height:28px; display:flex; align-items:center; gap:6px; padding:0 8px; border:0.5px solid var(--cc-border); border-radius:4px; background:var(--cc-panel); color:var(--cc-text-muted); cursor:pointer; font-size:11px; }
 .cc-caption-toggle.active { color:var(--cc-text); }
-@container timeline (max-width:860px) {
+/* Fork: the DaVinci transport (start/stop/end/loop) + link/lock toggles need ~1040px on one row. */
+@container timeline (max-width:1040px) {
   .cc-timeline-toolbar { grid-template-columns:minmax(0,1fr) auto; min-height:64px; }
   .cc-timeline-tool-group { grid-column:1 / -1; }
   .cc-timeline-transport { justify-self:center; }
@@ -896,6 +897,9 @@ button, input, select { font: inherit; }
 .cc-timeline-ruler { position:sticky; top:0; z-index:12; background:var(--cc-bg); }
 .cc-ruler-head { position:sticky; left:0; z-index:11; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-right:0.5px solid var(--cc-border); background:var(--cc-panel); }
 .cc-ruler-head span { color:rgba(var(--cc-ink-rgb), 0.61); font-size:14px; letter-spacing:.03em; font-variant-numeric:tabular-nums; }
+.cc-ruler-head .cc-ruler-timecode { color:rgba(var(--cc-ink-rgb), 0.9); font-size:15px; font-weight:600; }
+/* Clip colour flag: a top band that stays visible above filmstrips/waveforms. */
+.cc-clip-color-flag { position:absolute; left:0; right:0; top:0; height:4px; z-index:3; pointer-events:none; }
 .cc-playhead { width:1px; background:var(--cc-accent); box-shadow:0 0 0 0.5px rgba(var(--cc-shadow-rgb), 0.45); }
 .cc-playhead-handle { position:sticky; top:0; background:var(--cc-accent); }
 .cc-snap-guide { width:1px; z-index:29; background:var(--cc-accent); pointer-events:none; }

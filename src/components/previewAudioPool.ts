@@ -1,4 +1,4 @@
-import type { TimelineState } from '../editor/types';
+import { isTrackAudible, type TimelineState } from '../editor/types';
 
 /**
  * Remotion requires this value to stay immutable for the mounted Player.
@@ -12,8 +12,7 @@ export function previewAudioTagCount(state: TimelineState): number {
   const events: Array<{ frame: number; delta: 1 | -1 }> = [];
   for (const item of state.items) {
     if ((item.kind !== 'audio' && item.kind !== 'video') || !item.src || item.volume === 0) continue;
-    const track = state.tracks?.[item.track];
-    if (track?.hidden || track?.muted) continue;
+    if (!isTrackAudible(state.tracks, item.track)) continue;
     events.push({ frame: item.startFrame, delta: 1 });
     events.push({ frame: item.startFrame + item.durationInFrames, delta: -1 });
   }

@@ -24,6 +24,8 @@ interface TrackHeadProps {
   /** Optional custom name rendered as a second row under the title. */
   customName?: string;
   config: TrackFlags;
+  /** Number of clips on the track (DaVinci-style "N Clips" under the name). */
+  clipCount: number;
   deleteBlockedReason: TrackDeletePlan['blockedReason'];
   onDelete: () => void;
   /** caption menu open on this track → raise head above neighbors */
@@ -50,12 +52,13 @@ function trackDeleteTitle(
 }
 
 export function TrackHead({
-  trackId, kind, trackName, customName, config, deleteBlockedReason, onDelete, menuElevated, width,
+  trackId, kind, trackName, customName, config, clipCount, deleteBlockedReason, onDelete, menuElevated, width,
   commands, onToggleCaptions, onToggleCaptionMenu, onToggleDuckMenu, duckMenuPos, onCloseDuckMenu, onBackDuckMenu, children,
 }: TrackHeadProps) {
   const t = useT();
   const hidden = config.hidden ?? false;
   const muted = config.muted ?? false;
+  const solo = config.solo ?? false;
   const locked = config.locked ?? false;
   const isCaption = kind === 'caption';
   const deleteTitle = trackDeleteTitle(deleteBlockedReason, t);
@@ -68,10 +71,13 @@ export function TrackHead({
       <div className="cc-track-head-controls">
         <span className="cc-track-name" title={t('{name}（{id}）', { name: nameTitle, id: trackId })} style={{ background: tagColor }}>
           <span className="cc-track-name-title">{trackName}</span>
-          {customName && <span className="cc-track-name-custom">{customName}</span>}
+          <span className="cc-track-name-custom">
+            {customName ? `${customName} · ` : ''}{t('{n} 个片段', { n: clipCount })}
+          </span>
         </span>
         <button style={flagBtn(hidden)} title={hidden ? t('显示轨道') : t('隐藏轨道')} onClick={isCaption ? onToggleCaptions : () => commands.toggleTrackFlag(trackId, 'hidden')}><Icon name={hidden ? 'eyeOff' : 'eye'} size={14} /></button>
         {!isCaption && <button style={flagBtn(muted)} title={muted ? t('取消静音') : t('静音轨道')} onClick={() => commands.toggleTrackFlag(trackId, 'muted')}><Icon name={muted ? 'volumeOff' : 'volume'} size={14} /></button>}
+        {!isCaption && <button style={{ ...flagBtn(false), color: solo ? theme.gold : theme.textMuted, fontSize: 11, fontWeight: 700 }} title={solo ? t('取消独奏') : t('独奏轨道')} aria-pressed={solo} onClick={() => commands.toggleTrackFlag(trackId, 'solo')}>S</button>}
         <button style={{ ...flagBtn(false), color: locked ? theme.gold : theme.textMuted }} title={locked ? t('解锁轨道') : t('锁定轨道（禁止移动 / 裁剪 / 删除 / 落轨）')} onClick={() => commands.toggleTrackFlag(trackId, 'locked')}><Icon name={locked ? 'lock' : 'unlock'} size={14} /></button>
         {isCaption && <button data-caption-menu-trigger style={flagBtn(false)} title={t('字幕样式与翻译')} onClick={(e) => onToggleCaptionMenu(e.currentTarget.getBoundingClientRect())}><Icon name="chevronDown" size={12} /></button>}
         {!isCaption && <button data-duck-menu-trigger style={{ ...flagBtn(false), color: config.role === 'anchor' || config.role === 'follower' ? theme.gold : theme.textMuted }} title={t('自动闪避（混音角色：主轨说话 / 跟随背景乐）')} onClick={(e) => onToggleDuckMenu(e.currentTarget.getBoundingClientRect())}><Icon name="sliders" size={13} /></button>}

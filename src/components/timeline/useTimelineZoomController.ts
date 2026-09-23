@@ -161,10 +161,24 @@ export function useTimelineZoomController(options: TimelineZoomControllerOptions
 
   useTimelineWheelZoom(scrollRef, zoom, setZoom, setTrackScale);
 
-  const zoomBy = useCallback(
-    (factor: number) => setZoom((current) => scaleTimelineZoom(current, factor, TIME_LIMITS)),
-    [setZoom],
-  );
+  // Keyboard/button zoom keeps anchorFrame (the playhead) where it is on screen,
+  // or centres it when it is scrolled out of view (DaVinci detail zoom).
+  const zoomBy = useCallback((factor: number, anchorFrame?: number) => {
+    const element = scrollRef.current;
+    const next = scaleTimelineZoom(zoom, factor, TIME_LIMITS);
+    if (next === zoom) return;
+    setZoom(next);
+    if (!element || anchorFrame === undefined) return;
+    const oldPx = PX_PER_FRAME * zoom;
+    const anchorX = HEADER_W + anchorFrame * oldPx - element.scrollLeft;
+    const viewportX = anchorX >= HEADER_W && anchorX <= element.clientWidth
+      ? anchorX
+      : HEADER_W + (element.clientWidth - HEADER_W) / 2;
+    const nextScroll = anchoredTimelineScrollLeft(
+      element.scrollLeft + (anchorX - viewportX), viewportX, HEADER_W, oldPx, PX_PER_FRAME * next,
+    );
+    requestAnimationFrame(() => { element.scrollLeft = nextScroll; });
+  }, [scrollRef, setZoom, zoom]);
   const fitToView = useCallback(() => {
     const element = scrollRef.current;
     if (!element || totalFrames <= 0) return;

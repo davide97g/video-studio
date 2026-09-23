@@ -38,6 +38,10 @@ export interface TimelineState {
   markers?: Marker[];
   /** Optional professional edit relationships; absent in legacy projects. */
   linkGroups?: TimelineLinkGroup[];
+  /** DaVinci "Linked selection". false = linked clips edit independently; absent = on. */
+  linkedSelection?: boolean;
+  /** DaVinci "Position lock". true = no clip can move or trim in time. */
+  positionLocked?: boolean;
   /** Persistent multicam sources, sync evidence and range camera decisions. */
   multicamGroups?: MulticamGroup[];
   /** Derived compatibility view of ProjectDoc.assets; never persisted here */

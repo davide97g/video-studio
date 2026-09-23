@@ -1,5 +1,6 @@
 import type { TranscriptCarrier, TranscriptVariant } from '../transcript/types.js';
 import type { TrackId } from './trackTypes.js';
+import type { MarkerColor } from './markerTypes.js';
 
 /** per-clip color/blur adjustments (CSS filter) — special effects (blur)/LUT(color) */
 export interface ClipFilters {
@@ -140,6 +141,8 @@ export interface TimelineItem extends TranscriptCarrier {
   durationInFrames: number;
   name: string;
   kind: 'motion-graphic' | 'audio' | 'video' | 'image' | 'text' | 'gif' | 'svg' | 'solid' | 'sequence';
+  /** DaVinci-style clip colour flag (editor chrome only, never rendered). */
+  clipColor?: MarkerColor;
   // motion-graphic fields:
   templateId?: string;
   code?: string;

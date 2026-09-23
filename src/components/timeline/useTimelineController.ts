@@ -4,7 +4,7 @@ import {
 } from 'react';
 import { theme } from '../../theme';
 import {
-  captionTrackEntries, captionsOnTrack, defaultTrackId, selectedIdsOf,
+  captionTrackEntries, captionsOnTrack, defaultTrackId, isTrackAudible, selectedIdsOf,
   timelineTrackIds, trackAlias, trackKind, type TimelineItem, type TrackId,
 } from '../../editor/types';
 import { slipPreview as buildSlipPreview } from '../../editor/slip';
@@ -109,7 +109,7 @@ export function useTimelineController({
     const audible = s.items.find((it) =>
       it.kind === 'audio' && !!it.src && (it.volume ?? 1) > 0
       && playheadFrame >= it.startFrame && playheadFrame < it.startFrame + it.durationInFrames
-      && !s.tracks?.[it.track]?.muted && !s.tracks?.[it.track]?.hidden,
+      && isTrackAudible(s.tracks, it.track),
     );
     if (!audible) return null;
     return {

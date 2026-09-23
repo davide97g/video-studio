@@ -49,6 +49,8 @@ function tokenToKey(tok: string): string {
   if (t === 'delete') return 'delete';
   if (t === 'enter') return 'enter';
   if (t === 'tab') return 'tab';
+  // "/" separates alternatives in binding strings, so the slash key is spelled "Slash".
+  if (t === 'slash') return '/';
   if (t === 'mod' || t === 'cmd' || t === 'command' || t === 'meta' || t === 'ctrl' || t === 'control' || t === 'alt' || t === 'option' || t === 'shift') {
     return ''; // modifiers handled separately
   }

@@ -101,6 +101,8 @@ const sourceFiles = [...new Set(execFileSync('git', [
   'ls-files', '--cached', '--others', '--exclude-standard', '-z',
 ], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean))].filter((file) => (
   /\.(?:tsx|mts|cjs|mjs|ts|js)$/.test(file)
+  // Fork: legacy/ holds pre-fork Remotion comps awaiting port; they are split on the way in.
+  && !file.startsWith('legacy/')
   && !/\.(?:verify|check|test|spec)(?:[.-])|\.d\.ts$/.test(file)
   && !dataModules.has(file)
   && existsSync(join(root, file))

@@ -152,6 +152,8 @@ export function useTimelinePointer(deps: PointerDeps) {
     } else if (!wasSelected) {
       commands.selectItem(id);
     }
+    // Position lock: clicking still selects, but no move/trim/slip drag starts.
+    if (state.positionLocked) return;
     // Only start move drag when not pure multi-toggle without drag intent — still allow drag
     snapHold.current = null;
     const excluded = mode === 'move' && dragSelectionRef.current.itemIds.includes(id)

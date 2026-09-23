@@ -3,6 +3,7 @@ import { activeEditorState, type ProjectDoc } from '../editor/types';
 import type { EditorCommands } from '../editor/store';
 import { keyboardPreviewNudgePlan, type PreviewNudgeDirection } from '../components/preview/previewTransform';
 import { saveVersion } from '../persist/versionStore';
+import { LOOP_PLAYBACK_KEY, toggleSharedPref } from '../hooks/useSharedPref';
 import type { TimelineShortcutApi } from './timelineApi';
 import type { ActionBindings } from './useActionBindings';
 import { useActionBindings } from './useActionBindings';
@@ -68,6 +69,7 @@ function playbackActions(deps: EditorActionDeps): ActionBindings {
     'shuttle-pause': () => tl()?.shuttle(0),
     'shuttle-jog-back': () => tl()?.shuttleJog(-1),
     'shuttle-jog-fwd': () => tl()?.shuttleJog(1),
+    'loop-playback': () => toggleSharedPref(LOOP_PLAYBACK_KEY),
   };
 }
 
@@ -111,6 +113,8 @@ function navigationActions(deps: EditorActionDeps): ActionBindings {
     'next-edit': () => {
       if (!nudgeSelectedPreview(deps, 'down')) tl()?.gotoEdit(1);
     },
+    'go-to-start': () => tl()?.gotoBoundary('start'),
+    'go-to-end': () => tl()?.gotoBoundary('end'),
     'zone-in': () => tl()?.setZoneIn(),
     'zone-out': () => tl()?.setZoneOut(),
     'zone-clear': () => tl()?.clearZone(),
@@ -129,6 +133,14 @@ function viewActions(deps: EditorActionDeps): ActionBindings {
   const tl = () => timeline(deps.timelineRef);
   return {
     snapping: () => tl()?.toggleSnap(),
+    'linked-selection': () => {
+      const state = activeEditorState(deps.docRef.current);
+      deps.commands.setTimelineLocks({ linkedSelection: state.linkedSelection === false });
+    },
+    'position-lock': () => {
+      const state = activeEditorState(deps.docRef.current);
+      deps.commands.setTimelineLocks({ positionLocked: !state.positionLocked });
+    },
     'selection-mode': () => tl()?.setEditMode('selection'),
     'zoom-in': () => tl()?.zoomBy(1.4),
     'zoom-out': () => tl()?.zoomBy(1 / 1.4),

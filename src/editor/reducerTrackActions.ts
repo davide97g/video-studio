@@ -100,6 +100,12 @@ export function applyTrackAction(
       if (width < 1 || height < 1) return s;
       return { ...s, width, height, fit: a.fit ?? s.fit ?? 'contain' };
     }
+    case 'setTimelineLocks': {
+      const linkedSelection = a.linkedSelection ?? s.linkedSelection;
+      const positionLocked = a.positionLocked ?? s.positionLocked;
+      if (linkedSelection === s.linkedSelection && positionLocked === s.positionLocked) return s;
+      return { ...s, linkedSelection, positionLocked };
+    }
     case 'toggleTrack': {
       const trackCaptions = captionsOnTrack(s, a.track);
       if (a.flag === 'hidden' && trackKind(s, a.track) === 'caption' && trackCaptions) {

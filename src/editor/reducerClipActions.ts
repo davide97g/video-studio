@@ -108,7 +108,7 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
       if ((a.startFrame !== undefined && !Number.isFinite(a.startFrame))
         || (a.durationInFrames !== undefined && !Number.isFinite(a.durationInFrames))
         || (a.srcInFrame !== undefined && !Number.isFinite(a.srcInFrame))) return s;
-      if (s.items.some((it) => it.id === a.id && s.tracks?.[it.track]?.locked)) return s;
+      if (s.positionLocked || s.items.some((it) => it.id === a.id && s.tracks?.[it.track]?.locked)) return s;
       const target = s.items.find((it) => it.id === a.id);
       if (!target) return s;
       const targetPatch = retimePatchForItem(s, target, a);
@@ -130,6 +130,7 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
       return applyRippleShifts(grouped, shifts, linkedIds) ?? s;
     }
     case 'slip': {
+      if (s.positionLocked) return s;
       const plan = planSlip(s, a.id, a.deltaInFrames);
       if (!plan.ok || Math.abs(plan.appliedDeltaInFrames) < 1e-6) return s;
       return {
@@ -213,6 +214,19 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
               volume: it.volume ?? 1 }
           : it)),
       };
+    case 'setItemColor': {
+      const ids = new Set(a.ids);
+      if (!s.items.some((it) => ids.has(it.id) && (it.clipColor ?? null) !== a.color)) return s;
+      return {
+        ...s,
+        items: s.items.map((it) => {
+          if (!ids.has(it.id)) return it;
+          if (a.color) return { ...it, clipColor: a.color };
+          const { clipColor: _clipColor, ...rest } = it;
+          return rest;
+        }),
+      };
+    }
     case 'setSpeed': {
       if (lockedItem(s, a.id) || !Number.isFinite(a.rate)) return s;
       const target = s.items.find((it) => it.id === a.id);

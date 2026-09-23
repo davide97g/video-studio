@@ -29,7 +29,7 @@ interface ShortcutDeps {
   setEditMode: (m: EditMode) => void;
   setSnapping: (updater: (s: boolean) => boolean) => void;
   fitToView: () => void;
-  zoomBy: (factor: number) => void;
+  zoomBy: (factor: number, anchorFrame?: number) => void;
   bladeSelected: () => void;
   setEditMarker: (id: string | null) => void;
   fxClip: FxClip | null;
@@ -101,7 +101,7 @@ export function useTimelineShortcuts(deps: ShortcutDeps): { zoneIn: number | nul
       setEditMode: (m) => setEditMode(m),
       toggleSnap: () => setSnapping((s) => !s),
       fitToView: () => fitToView(),
-      zoomBy: (f) => zoomBy(f),
+      zoomBy: (f) => zoomBy(f, playheadRef.current),
       splitAtPlayhead: () => bladeSelected(),
       nudgeSelected: (delta) => {
         const ids = selectedIdsOf(state);
@@ -168,6 +168,10 @@ export function useTimelineShortcuts(deps: ShortcutDeps): { zoneIn: number | nul
           const n = [...sorted].reverse().find((f) => f < ph - 0.5);
           if (n != null) seekFrame(n);
         }
+      },
+      gotoBoundary: (side) => {
+        stopShuttle();
+        seekFrame(side === 'start' ? 0 : Math.max(0, total - 1));
       },
       gotoMarker: (dir) => gotoMarker(dir),
       addMarker: (open) => {

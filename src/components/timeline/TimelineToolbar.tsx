@@ -9,6 +9,7 @@ import type { EditorCommands } from '../../editor/store';
 import { useT } from '../../i18n/locale';
 import { useFocusReturn } from '../../hooks/useFocusReturn';
 import { invokeAction } from '../../shortcuts/actionRegistry';
+import { LOOP_PLAYBACK_KEY, useSharedPref } from '../../hooks/useSharedPref';
 import { MIN_TIME_ZOOM, fmt, type EditMode } from './timelineUtil';
 import { TimelineSpeedControl } from './TimelineSpeedControl';
 import { SceneDetectionDialog } from '../../scene-detection/SceneDetectionDialog';
@@ -123,6 +124,9 @@ export function TimelineToolbar({
   zoom, setZoom,
 }: TimelineToolbarProps) {
   const t = useT();
+  const [loopPlayback] = useSharedPref(LOOP_PLAYBACK_KEY, false);
+  const linkedSelection = state.linkedSelection !== false;
+  const positionLocked = state.positionLocked === true;
   const speedItem = state.items.find((item) => (
     item.id === state.selectedId && (item.kind === 'video' || item.kind === 'audio' || item.kind === 'sequence')
   )) ?? null;
@@ -171,6 +175,8 @@ export function TimelineToolbar({
         <TB icon="pencil" title={t('钢笔模式 (P)：在选中片段上点击绘制关键帧（视觉片段=透明度，音频片段=音量；纵向=值，拖点改帧/值，右键删点）')} active={editMode === 'pen'} onClick={() => invokeAction('interaction-mode-pen', undefined, 'toolbar')} />
         <TB icon="scissors" title={t('在播放头切分选中片段 (C)')} onClick={() => invokeAction('split', undefined, 'toolbar')} />
         <TB icon="magnet" title={snapping ? t('磁性吸附：开 (S)') : t('磁性吸附：关 (S)')} active={snapping} onClick={() => invokeAction('snapping', undefined, 'toolbar')} />
+        <TB icon="link" title={linkedSelection ? t('链接选择：开 (⌘⇧L)') : t('链接选择：关 (⌘⇧L)')} active={linkedSelection} onClick={() => invokeAction('linked-selection', undefined, 'toolbar')} />
+        <TB icon={positionLocked ? 'lock' : 'unlock'} title={positionLocked ? t('位置锁定：开（片段不能移动或修剪）') : t('位置锁定：关')} active={positionLocked} onClick={() => invokeAction('position-lock', undefined, 'toolbar')} />
         <ToolSep />
         <TimelineMoreControl
           placeMode={placeMode}
@@ -194,12 +200,16 @@ export function TimelineToolbar({
         />
       </div>
       <div className="cc-timeline-transport">
+      <TB icon="skipStart" title={t('跳到开头 (Home)')} onClick={() => invokeAction('go-to-start', undefined, 'toolbar')} />
+      <TB icon="stop" title={t('停止 (K)')} onClick={() => invokeAction('shuttle-pause', undefined, 'toolbar')} />
       <TB
         icon={playing ? 'pause' : 'play'}
         title={playing ? t('暂停 (空格)') : t('播放 (空格)')}
         active={playing}
         onClick={() => invokeAction('play-pause', undefined, 'toolbar')}
       />
+      <TB icon="skipEnd" title={t('跳到结尾 (End)')} onClick={() => invokeAction('go-to-end', undefined, 'toolbar')} />
+      <TB icon="loop" title={loopPlayback ? t('循环播放：开 (⌘/)') : t('循环播放：关 (⌘/)')} active={loopPlayback} onClick={() => invokeAction('loop-playback', undefined, 'toolbar')} />
       <span ref={timecodeRef} className="cc-timeline-timecode">{fmt(playheadFrame, state.fps)} / {fmt(total, state.fps)}</span>
       </div>
       <div className="cc-timeline-view-controls">

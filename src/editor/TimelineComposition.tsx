@@ -128,7 +128,11 @@ function TimelineContent({ state, project, transparent, browserRenderer = false,
     for (const def of Object.values(state.fxDefs)) if (!(def.id in ALL_FX)) registerCustomFx(def);
   }
   const isHidden = (t: TimelineItem['track']) => state.tracks?.[t]?.hidden ?? false;
-  const isMuted = (t: TimelineItem['track']) => forceMuted || (state.tracks?.[t]?.muted ?? false);
+  // While any track is soloed, every non-soloed track is silent.
+  const anySolo = Object.values(state.tracks ?? {}).some((flags) => flags?.solo);
+  const isMuted = (t: TimelineItem['track']) => forceMuted
+    || (state.tracks?.[t]?.muted ?? false)
+    || (anySolo && !state.tracks?.[t]?.solo);
   const trackIds = timelineTrackIds(state);
   const visualTracks = trackIds.filter((id) => trackKind(state, id) === 'video');
   // hidden track = fully disabled (no picture, no sound)

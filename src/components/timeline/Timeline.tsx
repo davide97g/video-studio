@@ -146,6 +146,7 @@ The playhead line/triangle is pointerEvents:none, click it to click the ruler - 
               <div key={trackId} className="cc-track-row" style={{ height: rowHeightOf(trackId), background: isDropTarget ? `color-mix(in srgb, ${theme.success} 15%, ${theme.bg})` : undefined }}>
                 <TrackHead
                   trackId={trackId} kind={meta.kind} trackName={titleName} customName={customName} config={headConfig}
+                  clipCount={indexes.itemsByTrack.get(trackId)?.length ?? 0}
                   deleteBlockedReason={deletePlan.blockedReason}
                   onDelete={() => {
                     if (deletePlan.requiresConfirmation

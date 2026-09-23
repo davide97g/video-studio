@@ -4,7 +4,7 @@ import type { EditorCommands } from '../../editor/store';
 import { removeItemsFromState } from '../../editor/multiSelect';
 import { setLinkGroup, unlinkItems } from '../../editor/linkGroups';
 import { canMulticamItem, runMulticamSync } from '../../multicam/sync';
-import { TRANSITION_LABELS, ZOOM_SHAPE_LABELS, type TimelineItem, type TimelineState, type TransitionItem } from '../../editor/types';
+import { MARKER_HEX, TRANSITION_LABELS, ZOOM_SHAPE_LABELS, type MarkerColor, type TimelineItem, type TimelineState, type TransitionItem } from '../../editor/types';
 import { ALL_FX, LUT_EFFECTS } from '../../gl/fx/effects';
 import { Icon, type IconName } from '../icons';
 import { useT } from '../../i18n/locale';
@@ -244,6 +244,12 @@ export function ClipContextMenu({ item, transitions, x, y, playhead, commands, t
         disabled={!syncLockGroup && batchN < 2}
         onClick={run(() => toggleRelationship('sync-lock'))}
       />
+      <ClipColorRow
+        current={item.clipColor ?? null}
+        label={t('片段颜色')}
+        clearLabel={t('无颜色')}
+        onPick={(color) => run(() => commands.setItemColor(batchIds, color))()}
+      />
       <Sep />
       <Item label={t('复制')} icon="copy" shortcut="⌘C" onClick={run(() => commands.duplicateItem(item.id))} />
       <Item label={t('切分')} icon="scissors" shortcut="C" disabled={!inside} onClick={run(() => commands.splitItem(item.id, playhead))} />
@@ -320,6 +326,27 @@ const appliedRow: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none',
   borderRadius: 5, padding: '4px 8px', fontSize: 11.5, color: theme.text, cursor: 'pointer',
 };
+
+// DaVinci-style clip colour flags: one swatch per marker colour plus "none".
+function ClipColorRow({ current, label, clearLabel, onPick }: {
+  current: MarkerColor | null; label: string; clearLabel: string; onPick: (color: MarkerColor | null) => void;
+}) {
+  const swatch = (active: boolean): React.CSSProperties => ({
+    width: 14, height: 14, borderRadius: 3, padding: 0, cursor: 'pointer',
+    border: active ? `1.5px solid ${theme.textStrong}` : `0.5px solid ${theme.borderLight}`,
+  });
+  return (
+    <div role="group" aria-label={label} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 9px 6px 35px' }}>
+      {(Object.keys(MARKER_HEX) as MarkerColor[]).map((color) => (
+        <button key={color} type="button" title={`${label}: ${color}`} aria-pressed={current === color}
+          style={{ ...swatch(current === color), background: MARKER_HEX[color] }} onClick={() => onPick(color)} />
+      ))}
+      <button type="button" title={clearLabel} aria-pressed={current === null}
+        style={{ ...swatch(current === null), background: 'none', color: theme.textDim, fontSize: 10, lineHeight: '12px' }}
+        onClick={() => onPick(null)}>×</button>
+    </div>
+  );
+}
 
 function Sep() {
   return <div style={{ height: 0.5, background: theme.border, margin: '5px 6px' }} />;

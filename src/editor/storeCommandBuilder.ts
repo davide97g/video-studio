@@ -361,6 +361,7 @@ export function buildCommands(dispatch: ProjectDispatch, getDoc: () => ProjectDo
       setItemZoom: (id, patch) => dispatch({ type: 'setZoom', id, patch }),
       setItemEffects: (id, effects, defs) => dispatch({ type: 'setEffects', id, effects, defs }),
       setItemSpeed: (id, rate) => dispatch({ type: 'setSpeed', id, rate }),
+      setItemColor: (ids, color) => dispatch({ type: 'setItemColor', ids, color }),
       replaceItemMedia: (id, src) => dispatch({ type: 'replaceMedia', id, src }),
       addMarker: (fromFrame, opts) => {
         const marker: Marker = {
@@ -435,6 +436,7 @@ export function buildCommands(dispatch: ProjectDispatch, getDoc: () => ProjectDo
       },
       updateCaptions: (patch, track) => dispatch({ type: 'updateCaptions', patch, track }),
       setCaptionsHidden: (hidden) => dispatch({ type: 'setCaptionsHidden', hidden }),
+      setTimelineLocks: (patch) => dispatch({ type: 'setTimelineLocks', ...patch }),
       updateWatermark: (patch) => dispatch({ type: 'updateWatermark', patch }),
       setItemTranscript: (id, words) => dispatch({ type: 'setItemTranscript', id, words }),
       setAssetTranscription: (id, patch) => dispatch({ type: 'pool.setTranscription', id, patch }),

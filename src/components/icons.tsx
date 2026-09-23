@@ -12,10 +12,11 @@ export type IconName =
   | 'download' | 'film' | 'clipboard' | 'plug' | 'github' | 'mail' | 'database'
   | 'music' | 'video' | 'image' | 'swap' | 'star' | 'pencil' | 'x' | 'diamond'
   | 'search' | 'upload' | 'folder' | 'folderPlus' | 'grid' | 'list' | 'sort' | 'filter' | 'more' | 'bug'
-  | 'palette' | 'wand' | 'tracking' | 'qrCode' | 'info';
+  | 'palette' | 'wand' | 'tracking' | 'qrCode' | 'info'
+  | 'link' | 'loop' | 'skipStart' | 'skipEnd' | 'stop';
 
 // stroke path(s) per icon; a few are fill-based (play/pause/cursor/bookmark)
-const FILL = new Set<IconName>(['play', 'pause', 'cursor', 'bookmark']);
+const FILL = new Set<IconName>(['play', 'pause', 'cursor', 'bookmark', 'stop']);
 
 const P: Record<IconName, string> = {
   plus: 'M12 5v14M5 12h14',
@@ -44,6 +45,12 @@ const P: Record<IconName, string> = {
   bookmark: 'M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
   prev: 'M15 5l-7 7 7 7M8 5v14',
   next: 'M9 5l7 7-7 7M16 5v14',
+  // DaVinci-style transport + timeline toggles (lucide link / repeat / skip)
+  link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+  loop: 'M17 2l4 4-4 4 M3 11V9a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v2a4 4 0 0 1-4 4H3',
+  skipStart: 'M19 20L9 12l10-8z M5 19V5',
+  skipEnd: 'M5 4l10 8-10 8z M19 5v14',
+  stop: 'M6 6h12v12H6z',
   zoomOut: 'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0 M21 21l-4.3-4.3 M8 11h6',
   zoomIn: 'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0 M21 21l-4.3-4.3 M11 8v6M8 11h6',
   // Adapt view: horizontal double arrow ↔ (not four corners maximize)

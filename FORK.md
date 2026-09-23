@@ -14,3 +14,8 @@ Hard fork of [OpenChatCut](https://github.com/0xsline/OpenChatCut), tuned for lo
 Keep this list current so upstream fixes can be cherry-picked by hand.
 
 - `.gitignore`: dropped upstream's private-workspace block (`.claude/`, `CLAUDE.md`, `docs/`) and the `/scripts/*` rule; ignore root-level raw footage.
+- Transcription defaults (`src/transcript/types.ts` `DEFAULT_TRANSCRIPTION_*`): local provider, Italian, no diarization; desktop default tier large-v3-turbo (`src/transcript/deviceProfile.ts`).
+- Italian hesitations in the mechanical filler set (`src/transcript/edit.ts` `FILLER`).
+- Silence defaults 500ms min / 120ms pad (`src/audio/silence.ts`, `src/agent/tools/schemas/silence-tools.ts`).
+- DaVinci edit-page parity: linked-selection + position-lock timeline flags (`setTimelineLocks`), track solo, clip count, clip colour flags (`setItemColor`), Home/End, stop, loop (`Mod + Slash`), HH:MM:SS:FF ruler timecode, playhead-anchored zoom. Regression: `src/editor/davinciParity.verify.ts`.
+- Shortcut matcher: `Slash` token binds the `/` key (upstream `zone-clip` "/" never parsed).

@@ -35,6 +35,7 @@ import {
 import type { SlipPreview } from '../editor/slip';
 import { SlipTwoUpPreview } from './SlipTwoUpPreview';
 import { PREVIEW_SHARED_AUDIO_TAGS } from './previewAudioPool';
+import { LOOP_PLAYBACK_KEY, useSharedPref } from '../hooks/useSharedPref';
 import { SafeZoneOverlay } from './SafeZoneOverlay';
 import { PreviewTransformOverlay } from './preview/PreviewTransformOverlay';
 import { fitPreviewCanvasSize, previewPaddedClientSize, previewStageContentSize, type PreviewCanvasSize } from './preview/previewCanvasGeometry';
@@ -116,6 +117,7 @@ export const PreviewPanel = memo(function PreviewPanel({
   hoverPreviewFrame = null,
 }: PreviewPanelProps) {
   const t = useT();
+  const [loopPlayback] = useSharedPref(LOOP_PLAYBACK_KEY, false);
   const renderProject = useMemo<ProjectDoc>(() => ({
     ...project,
     timelines: project.timelines.map((timeline) => timeline.id === timelineId
@@ -380,8 +382,9 @@ export const PreviewPanel = memo(function PreviewPanel({
               clickToPlay={fullscreen}
               spaceKeyToPlayOrPause={false}
               acknowledgeRemotionLicense
-              // No loop: playback stops at the final frame (editor convention).
-              // Restart by pressing play again.
+              // Loop is opt-in (timeline loop button / Mod+/); off = playback
+              // stops at the final frame (editor convention).
+              loop={loopPlayback}
             />
             {!fullscreen && hoverPreviewFrame !== null && (
               <div className="cc-preview-hover-frame" aria-label={t('时间线悬停预览')}>

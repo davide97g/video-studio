@@ -7,7 +7,7 @@ import { MARKER_HEX, type Marker, type TimelineState } from '../../editor/types'
 import type { TimelinePickDrag } from '../../agent/selection-refs';
 import { useT } from '../../i18n/locale';
 import {
-  HEADER_W, RULER_H, fmtClock, fmtRuler, framePointInWindow, intersectFrameRange,
+  HEADER_W, RULER_H, fmtTimecode, fmtRuler, framePointInWindow, intersectFrameRange,
   rulerTickWindow, type TimelineFrameWindow,
 } from './timelineUtil';
 
@@ -61,7 +61,7 @@ export function TimelineRuler({
       onPointerUp={(e) => { e.currentTarget.style.cursor = ''; }}
       style={{ display: 'flex', height: RULER_H, borderBottom: `0.5px solid ${theme.border}`, fontSize: 10, color: theme.textDim, cursor: pickMode ? 'crosshair' : 'pointer', userSelect: 'none' }}
     >
-      <div className="cc-ruler-head" style={{ width: HEADER_W }}><span ref={rulerTimecodeRef}>{fmtClock(playheadFrame, state.fps)}</span></div>
+      <div className="cc-ruler-head" style={{ width: HEADER_W }}><span ref={rulerTimecodeRef} className="cc-ruler-timecode">{fmtTimecode(playheadFrame, state.fps)}</span></div>
       <div style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
         {empty
           ? Array.from({ length: 5 }).map((_, i) => (

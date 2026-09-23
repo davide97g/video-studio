@@ -1,4 +1,4 @@
-// Default keyboard preset with 56 actions. The UI can show Chinese via labelZh.
+// Default keyboard preset with 61 actions. The UI can show Chinese via labelZh.
 
 export type ShortcutGroup =
   | 'ai'
@@ -28,7 +28,7 @@ export const SHORTCUT_GROUPS: { id: ShortcutGroup; label: string; labelZh: strin
   { id: 'ai', label: 'AI', labelZh: 'AI' },
 ];
 
-/** Canonical 56 actions — source of truth for help UI + matcher. */
+/** Canonical 61 actions — source of truth for help UI + matcher. */
 export const SHORTCUT_CATALOG: ShortcutAction[] = [
   { id: 'play-pause', label: 'Play / Pause', labelZh: '播放/暂停', group: 'playback', keys: 'Space' },
   { id: 'seek-back', label: 'Previous frame', labelZh: '上一帧', group: 'playback', keys: '←' },
@@ -40,6 +40,7 @@ export const SHORTCUT_CATALOG: ShortcutAction[] = [
   { id: 'shuttle-pause', label: 'Shuttle pause', labelZh: '梭暂停 (K)', group: 'playback', keys: 'K' },
   { id: 'shuttle-jog-back', label: 'Jog back one frame', labelZh: '点退一帧 (K+J)', group: 'playback', keys: 'K + J' },
   { id: 'shuttle-jog-fwd', label: 'Jog forward one frame', labelZh: '点进一帧 (K+L)', group: 'playback', keys: 'K + L' },
+  { id: 'loop-playback', label: 'Loop playback', labelZh: '循环播放', group: 'playback', keys: 'Mod + Slash' },
 
   { id: 'undo', label: 'Undo', labelZh: '撤销', group: 'edit', keys: 'Mod + Z' },
   { id: 'redo', label: 'Redo', labelZh: '重做', group: 'edit', keys: 'Mod + Shift + Z / Mod + Y' },
@@ -70,10 +71,12 @@ export const SHORTCUT_CATALOG: ShortcutAction[] = [
 
   { id: 'prev-edit', label: 'Previous edit', labelZh: '上一剪辑点', group: 'navigation', keys: '↑' },
   { id: 'next-edit', label: 'Next edit', labelZh: '下一剪辑点', group: 'navigation', keys: '↓' },
+  { id: 'go-to-start', label: 'Go to timeline start', labelZh: '跳到开头', group: 'navigation', keys: 'Home' },
+  { id: 'go-to-end', label: 'Go to timeline end', labelZh: '跳到结尾', group: 'navigation', keys: 'End' },
   { id: 'zone-in', label: 'Mark in', labelZh: '入点', group: 'navigation', keys: 'I' },
   { id: 'zone-out', label: 'Mark out', labelZh: '出点', group: 'navigation', keys: 'O' },
   { id: 'zone-clear', label: 'Clear marks', labelZh: '清除入出点', group: 'navigation', keys: 'X' },
-  { id: 'zone-clip', label: 'Mark clip at playhead', labelZh: '按片段打入出点', group: 'navigation', keys: '/' },
+  { id: 'zone-clip', label: 'Mark clip at playhead', labelZh: '按片段打入出点', group: 'navigation', keys: 'Slash' },
   { id: 'zone-selection', label: 'Mark selection', labelZh: '按选区打入出点', group: 'navigation', keys: '' },
 
   { id: 'marker-add', label: 'Add marker', labelZh: '添加标记', group: 'markers', keys: 'M' },
@@ -84,6 +87,8 @@ export const SHORTCUT_CATALOG: ShortcutAction[] = [
   { id: 'marker-next', label: 'Next marker', labelZh: '下一标记', group: 'markers', keys: 'Shift + ↓' },
 
   { id: 'snapping', label: 'Snapping', labelZh: '吸附', group: 'view', keys: 'S' },
+  { id: 'linked-selection', label: 'Linked selection', labelZh: '链接选择', group: 'view', keys: 'Mod + Shift + L' },
+  { id: 'position-lock', label: 'Position lock', labelZh: '位置锁定', group: 'view', keys: '' },
   { id: 'selection-mode', label: 'Selection mode', labelZh: '选择模式 (Alt)', group: 'view', keys: 'Alt + S' },
   { id: 'zoom-in', label: 'Timeline zoom in', labelZh: '时间线放大', group: 'view', keys: 'Mod + = / Mod + +' },
   { id: 'zoom-out', label: 'Timeline zoom out', labelZh: '时间线缩小', group: 'view', keys: 'Mod + -' },

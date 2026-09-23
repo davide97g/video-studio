@@ -202,12 +202,16 @@ export function fmt(frames: number, fps: number): string {
   return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
 }
 
-export function fmtClock(frames: number, fps: number): string {
-  const seconds = Math.floor(frames / fps);
+/** SMPTE-style HH:MM:SS:FF (DaVinci timeline readout). */
+export function fmtTimecode(frames: number, fps: number): string {
+  const whole = Math.max(0, Math.round(frames));
+  const rate = Math.max(1, Math.round(fps));
+  const seconds = Math.floor(whole / rate);
+  const ff = whole % rate;
   const hh = Math.floor(seconds / 3600);
   const mm = Math.floor((seconds % 3600) / 60);
   const ss = seconds % 60;
-  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+  return [hh, mm, ss, ff].map((part) => String(part).padStart(2, '0')).join(':');
 }
 
 /** pick major tick step (seconds) so labels stay readable at current zoom */

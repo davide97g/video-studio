@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { CallbackListener, PlayerRef } from '@remotion/player';
 import { loadTimelineView, saveTimelineView } from '../../persist/sessionPrefs';
-import { HEADER_W, fmt, fmtClock } from './timelineUtil';
+import { HEADER_W, fmt, fmtTimecode } from './timelineUtil';
 
 export interface AudibleAudioItem {
   /** Timeline start frame of the audio item. */
@@ -147,14 +147,14 @@ export function usePlayheadPaint({ playerRef, projectId, timelineId, fps, total,
       lastTcPaintRef.current = now;
       const f = Math.round(timecodePreviewFrameRef.current ?? current);
       if (toolbarTimecodeRef.current) toolbarTimecodeRef.current.textContent = `${fmt(f, fps)} / ${fmt(total, fps)}`;
-      if (rulerTimecodeRef.current) rulerTimecodeRef.current.textContent = fmtClock(f, fps);
+      if (rulerTimecodeRef.current) rulerTimecodeRef.current.textContent = fmtTimecode(f, fps);
     }
   };
   const setTimecodePreviewFrame = (frame: number | null) => {
     timecodePreviewFrameRef.current = frame;
     const f = Math.round(frame ?? playheadRef.current);
     if (toolbarTimecodeRef.current) toolbarTimecodeRef.current.textContent = `${fmt(f, fps)} / ${fmt(total, fps)}`;
-    if (rulerTimecodeRef.current) rulerTimecodeRef.current.textContent = fmtClock(f, fps);
+    if (rulerTimecodeRef.current) rulerTimecodeRef.current.textContent = fmtTimecode(f, fps);
   };
   const paintPlayheadRef = useRef(paintPlayhead);
   paintPlayheadRef.current = paintPlayhead;

@@ -18,6 +18,8 @@ export interface TimelineShortcutApi {
   selectAfterPlayhead: () => void;
   selectUnderPlayhead: () => void;
   gotoEdit: (dir: 1 | -1) => void;
+  /** Home / End: jump to the first or last frame of the timeline. */
+  gotoBoundary: (side: 'start' | 'end') => void;
   gotoMarker: (dir: 1 | -1) => void;
   addMarker: (open: boolean) => void;
   modifyMarkerAtPlayhead: () => void;

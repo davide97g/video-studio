@@ -17,7 +17,7 @@ import { planSlip } from '../../editor/slip';
 import type { EditorCommands } from '../../editor/store';
 import { hasLibraryDrag, parseLibraryDrag, type LibraryDragPayload } from '../../library/drag';
 import { ALL_FX, FX_EFFECTS, LUT_EFFECTS } from '../../gl/fx/effects';
-import { ZOOM_SHAPE_LABELS } from '../../editor/types';
+import { MARKER_HEX, ZOOM_SHAPE_LABELS } from '../../editor/types';
 import { useT } from '../../i18n/locale';
 import { hasOperationalTranscript } from '../../transcript/types';
 import {
@@ -360,7 +360,7 @@ export function TrackLane({
             }}
             style={{
               position: 'absolute', left: Math.max(0, start) * px, top: 4, height: rowHeight - 8, width: dur * px,
-              background: CLIP_COLOR[it.kind] ?? theme.clipMg,
+              background: it.clipColor ? MARKER_HEX[it.clipColor] : CLIP_COLOR[it.kind] ?? theme.clipMg,
               // The video thumbnail frame bar is drawn by ClipMediaLayers (CSS background cannot load mp4); the image still uses itself as the background
               backgroundImage: it.kind === 'image' && it.src ? `linear-gradient(90deg, transparent 0%, rgba(0,0,0,.4) 78%), url(${it.src})` : undefined,
               backgroundSize: 'auto 100%', backgroundRepeat: 'no-repeat',
@@ -371,6 +371,7 @@ export function TrackLane({
               cursor: pickMode ? 'copy' : locked ? 'not-allowed' : editMode === 'slip' ? canSlip ? 'ew-resize' : 'not-allowed' : editMode === 'blade' || editMode === 'pen' ? 'crosshair' : 'grab', userSelect: 'none', touchAction: 'none',
             }}
           >
+            {it.clipColor && <span className="cc-clip-color-flag" style={{ background: MARKER_HEX[it.clipColor] }} aria-hidden />}
             {(it.kind === 'audio' || it.kind === 'video') && (
               <ClipMediaLayers
                 item={it} px={px} fps={state.fps} height={rowHeight - 8}
