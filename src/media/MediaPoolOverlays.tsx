@@ -44,7 +44,6 @@ interface BlankMediaMenuActionsProps {
   onSelectAll: () => void;
   onUpload: () => void;
   onSemanticSearch: () => void;
-  onMobileUpload: () => void;
   onCreateFolder: () => void;
   onViewToggle: () => void;
   onSort: (value: MediaSortKey) => void;
@@ -58,7 +57,6 @@ export function BlankMediaMenuActions(props: BlankMediaMenuActionsProps) {
     <button type="button" disabled={!props.visibleCount} onClick={props.onSelectAll}>{t(props.allVisibleSelected ? '取消全选' : '全选')}</button>
     <hr />
     <button type="button" onClick={props.onSemanticSearch}>{t('本地语义搜索')}</button>
-    <button type="button" onClick={props.onMobileUpload}>{t('手机传素材')}</button>
     <button type="button" onClick={props.onUpload}>{t('上传素材')}</button>
     <button type="button" onClick={props.onCreateFolder}>{t('新建文件夹')}</button>
     <button type="button" onClick={props.onViewToggle}>{t(props.view === 'grid' ? '切换到列表视图' : '切换到网格视图')}</button>

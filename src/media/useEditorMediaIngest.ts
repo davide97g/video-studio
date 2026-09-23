@@ -14,9 +14,7 @@ import { classifyExternalFile, parseDroppedCaptions } from './externalFileDrop';
 import { createImportContentIdentityHooks } from './importContentIdentity';
 import { findMediaNameConflict, MediaImportCancelledError } from './mediaImportConflict';
 import { mediaAssetRelinkPatch, uploadedMediaRelinkPatch } from './mediaAssetRelink';
-import { importUploadedMedia } from './mobileImport';
 import { readProjectAssetDocuments } from './projectFile';
-import type { MobileUploadRecord } from './mobileUploadApi';
 import { createImportTranscriptionGate, createMediaAssetsChatSeed, importMedia, readyMediaAssetsForPaste, type ImportMediaHooks, type ImportTranscriptionStart } from './upload';
 import { enqueueTranscription, getTranscribeJob, shouldTranscribe, untranscribedTimelineItemIdsForRevision, type TranscribeJob } from '../transcript/transcribe-jobs';
 import { shouldAutoTranscribeIngest } from '../transcript/provider';
@@ -38,7 +36,6 @@ type ImportLifecycle = {
 type ImportToPool = (file: File, onProgress?: (ratio: number) => void, lifecycle?: ImportLifecycle) => Promise<MediaAsset>;
 interface PoolImports {
   ingestToPool: (asset: MediaAsset) => void;
-  importMobileUpload: (record: MobileUploadRecord) => Promise<void>;
   importToPool: ImportToPool;
 }
 
@@ -399,9 +396,6 @@ function usePoolImports(options: EditorMediaIngestOptions, start: StartAssetTran
     if (autoTranscribe) start(asset);
     if (asset.kind !== 'audio') enqueueVisualAnalysis(asset);
   }, [commands, start]);
-  const importMobileUpload = useCallback(async (record: MobileUploadRecord) => {
-    ingestToPool(await importUploadedMedia(record, stateRef.current.fps));
-  }, [ingestToPool, stateRef]);
   const importToPool = useCallback((
     file: File,
     onProgress?: (ratio: number) => void,
@@ -409,7 +403,7 @@ function usePoolImports(options: EditorMediaIngestOptions, start: StartAssetTran
   ) => importAssetToPool(
     file, onProgress, lifecycle, { commands, stateRef, t }, start,
   ), [commands, start, stateRef, t]);
-  return { ingestToPool, importMobileUpload, importToPool };
+  return { ingestToPool, importToPool };
 }
 
 function useTimelineImports(

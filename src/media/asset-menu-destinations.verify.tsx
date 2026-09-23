@@ -114,7 +114,6 @@ try {
     onSelectAll: () => undefined,
     onUpload: () => undefined,
     onSemanticSearch: () => undefined,
-    onMobileUpload: () => undefined,
     onCreateFolder: () => undefined,
     onViewToggle: () => undefined,
     onSort: () => undefined,
@@ -124,7 +123,6 @@ try {
   assert.match(blankMenuMarkup, />全选</);
   assert.match(blankMenuMarkup, />上传素材</);
   assert.match(blankMenuMarkup, />本地语义搜索</);
-  assert.match(blankMenuMarkup, />手机传素材</);
   assert.match(blankMenuMarkup, />新建文件夹</);
   assert.match(blankMenuMarkup, /aria-label="素材排序"/);
   assert.match(blankMenuMarkup, /aria-label="筛选素材"/);
