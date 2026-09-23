@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ASR_MODELS, asrModelEntry, asrModelFile, type AsrModelEntry } from '../../shared/asr-models';
-import { __resetAsrTasks, handleAsrModelsRequest, inspectAsrModel } from './asr-models';
+import { __resetAsrTasks, ggmlCachePath, handleAsrModelsRequest, inspectAsrModel } from './asr-models';
 
 const server = createServer((req, res) => {
   const pathname = (req.url ?? '').split('?')[0] ?? '';
@@ -142,6 +142,16 @@ try {
   const complete = await inspectAsrModel(ggmlEntry, root);
   assert.equal(complete.downloaded, true, 'onnx + ggml present counts as downloaded');
   assert.equal(complete.bytes, expectedContent.length + ggmlBytes.length, 'bytes include the ggml file');
+}
+
+// The GGML file is downloaded to the same path inspection and the desktop
+// native worker (join(cacheDir, 'ggml', fileName)) read. It used to fall back
+// to <cache>/<modelId>/<file>, so a fresh download never counted as present.
+{
+  assert.equal(ggmlCachePath('ggml-x.bin', '/cache'), join('/cache', 'ggml', 'ggml-x.bin'));
+  const source = await readFile(new URL('./asr-models.ts', import.meta.url), 'utf8');
+  const ggmlDownload = /downloadModelFile\(\s*\{ modelId: 'ggerganov\/whisper\.cpp'[^}]*\},\s*([^,\s]+),/.exec(source);
+  assert.equal(ggmlDownload?.[1], 'ggmlPath', 'GGML download passes the inspected cache path as its destination');
 }
 
 console.log('asr-models.verify: mutation authorization and JSON contract OK');

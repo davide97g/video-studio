@@ -117,6 +117,12 @@ async function modelFileVerified(
     return false;
   }
 }
+/** Where a tier's whisper.cpp GGML companion lives; the desktop native ASR
+ * worker reads the same `<cache>/ggml/<file>` path. */
+export function ggmlCachePath(fileName: string, cacheDir = modelCacheDir()): string {
+  return join(cacheDir, 'ggml', fileName);
+}
+
 export async function inspectAsrModel(
   entry: AsrModelEntry,
   cacheDir = modelCacheDir(),
@@ -125,7 +131,7 @@ export async function inspectAsrModel(
   throwIfAborted(signal);
   const stats: string[] = [];
   const ggmlPath = entry.ggmlFile
-    ? join(cacheDir, 'ggml', entry.ggmlFile.fileName)
+    ? ggmlCachePath(entry.ggmlFile.fileName, cacheDir)
     : undefined;
   const checkedFiles: Array<{ path: string; sizeBytes: number; sha256: string }> = [
     ...entry.files.map((file) => ({
@@ -218,13 +224,15 @@ async function startDownload(id: string): Promise<AsrDownloadTask> {
         task.bytesDone += file.sizeBytes;
       }
       if (ggml) {
-        const ggmlPath = join(modelCacheDir(), 'ggml', ggml.fileName);
+        const ggmlPath = ggmlCachePath(ggml.fileName);
         const ggmlFile = { path: ggmlPath, sizeBytes: ggml.sizeBytes, sha256: ggml.sha256 };
         if (!(await modelFileVerified(ggmlPath, ggmlFile))) {
           await rm(ggmlPath, { force: true });
+          // Explicit destination: the default path (<cache>/<modelId>/<file>) is
+          // not where inspection or the native worker look for it.
           await downloadModelFile(
             { modelId: 'ggerganov/whisper.cpp', revision: ggml.revision, filePath: ggml.fileName },
-            undefined,
+            ggmlPath,
             { expectedBytes: ggml.sizeBytes, expectedSha256: ggml.sha256 },
           );
         }
@@ -247,7 +255,7 @@ async function deleteModel(id: string): Promise<boolean> {
   if (task?.status === 'downloading') throw new Error(`model ${id} is downloading`);
   await rm(join(modelCacheDir(), entry.modelId), { recursive: true, force: true });
   if (entry.ggmlFile) {
-    await rm(join(modelCacheDir(), 'ggml', entry.ggmlFile.fileName), { force: true });
+    await rm(ggmlCachePath(entry.ggmlFile.fileName), { force: true });
   }
   tasks.delete(id);
   inspections.delete(`${modelCacheDir()}\0${entry.modelId}`);
