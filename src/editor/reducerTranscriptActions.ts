@@ -1,9 +1,20 @@
 import type { TimelineItem, TimelineState } from './types';
 import { hasOperationalTranscript } from '../transcript/types';
 import { newTranscriptGeneration } from '../transcript/identity';
-import { fillerIndices } from '../transcript/edit';
+import { fillerIndices, mediaWindowKeptIndices } from '../transcript/edit';
+import type { TranscriptWord } from '../transcript/types';
 import type { Action } from './reducerActions';
 import { editedDuration } from './reducerTimelineHelpers';
+
+/** A video clip plays one media window of its source, so it only owns the words
+ *  inside that window (split_item slices the same way). Attaching the whole
+ *  file's transcript to a trimmed/split clip made later word ops retime it to
+ *  the full file. Audio keeps the full stream: its window is word-driven. */
+function clipOwnedWords(it: TimelineItem, words: TranscriptWord[], fps: number): TranscriptWord[] {
+  if (it.kind === 'audio') return words;
+  const kept = new Set(mediaWindowKeptIndices(words, fps, it));
+  return kept.size === words.length ? words : words.filter((_, index) => kept.has(index));
+}
 
 export function applyTranscriptAction(s: TimelineState, a: Action): TimelineState | undefined {
   switch (a.type) {
@@ -14,7 +25,7 @@ export function applyTranscriptAction(s: TimelineState, a: Action): TimelineStat
           it.id === a.id
             ? {
                 ...it,
-                ...newTranscriptGeneration(a.words),
+                ...newTranscriptGeneration(clipOwnedWords(it, a.words, s.fps)),
                 transcriptStale: false,
                 srcInFrame: it.transcriptStale === true ? 0 : it.srcInFrame,
                 deletedWordIdx: [],
