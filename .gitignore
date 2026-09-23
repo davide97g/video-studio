@@ -1,11 +1,92 @@
-node_modules
-.env
-.video-studio
-.cursor
-.vscode
+# dependencies / build output
+node_modules/
+dist/
+desktop-dist/
+cli-dist/
+release/
+coverage/
+.nyc_output/
+playwright-report/
+.playwright-cli/
+.playwright-mcp/
+.cc-check-*/
+test-results/
+/output/
+.vite/
+*.tsbuildinfo
+
+# OS / editor / temporary files
+*.log
 .DS_Store
-.mcp-use
-dist
-# Raw footage (too big for git)
-*.mov
-*.mp4
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+/.cache/
+/.tmp/
+/tmp/
+/temp/
+
+# export output
+/out.*
+/exports/
+/*.ccproj.json
+/*.fcpxml
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# user-imported / AI-generated media (dev upload endpoint) — product static lives in assets/
+public/media/uploads/*
+!public/media/uploads/.gitkeep
+# On-device ASR model cache — runtime downloads, never committed
+public/media/asr-models/
+
+# DeepFilterNet3 local venv
+.venv-df/
+.venv/
+
+# Local Wrangler CLI cache used for R2 bucket setup
+.wrangler/
+
+# Keep local and temporary check scripts out of the repository; stable regressions use *.verify.* via npm test.
+*.check.ts
+*.check.mjs
+# Keep the external MCP bridge protocol regression with its implementation; the legacy name is intentional.
+!server/external-agent/broker.check.ts
+
+# Local marketing assets and drafts
+/marketing/
+.pi-*
+node_modules
+public/mediapipe/
+public/whisper-cli/
+
+
+# Local npm cache
+.npm-cache/
+# Root-level local runtime files
+/etc/
+
+# Agent tooling local state (Command Code taste captures)
+.commandcode/
+
+# ── video-studio fork ──────────────
+# Raw footage in repo root (too big for git)
+/*.mov
+/*.mp4
+# Local-only agent state
+.claude/settings.local.json
+# Legacy Remotion project (ported into native templates)
+legacy/short/node_modules
+legacy/short/out
+legacy/short/public/*.mp4
+legacy/short/public/sfx/*.wav
