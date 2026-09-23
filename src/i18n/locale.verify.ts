@@ -13,7 +13,7 @@ Object.defineProperty(globalThis, 'document', {
 const { getLocale, setLocale } = await import('./locale');
 assert.equal(getLocale(), 'it');
 assert.equal(documentElement.lang, 'it', 'the persisted locale must set the initial document language');
-setLocale('zh');
-assert.equal(documentElement.lang, 'zh-CN');
+setLocale('en');
+assert.equal(documentElement.lang, 'en');
 
 console.log('locale.verify: persisted and changed locales update the document language');

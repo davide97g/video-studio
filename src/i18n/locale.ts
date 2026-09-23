@@ -4,30 +4,27 @@
 // Rules: Use useT() (subscription switching) in React components; pure helper modules can directly import { t }
 //  — As long as the component that renders its output calls useT(), it will be recalculated when switching languages.
 // LLM interface (systemPrompt/tool ​​description/skill content) and persistent dynamic history tags do not enter i18n.
-// Default language: the saved choice wins; otherwise the system language (zh/ru), and English for everything else.
+// Default language: the saved choice wins; otherwise the system language (it), and English for everything else.
+// The Chinese original is only a fallback key: this fork ships English and Italian UIs.
 import { useSyncExternalStore } from 'react';
 import { ensureLocaleDict, localeDictReady, localeDicts } from './dictRegistry';
 
 export { ensureLocaleDict } from './dictRegistry';
 
-export type Locale = 'zh' | 'en' | 'it' | 'ru';
+export type Locale = 'en' | 'it';
 
-export const ALL_LOCALES: readonly Locale[] = ['zh', 'en', 'it', 'ru'];
+export const ALL_LOCALES: readonly Locale[] = ['en', 'it'];
 
 const STORAGE_KEY = 'cc.locale';
 const DOCUMENT_LANG: Record<Locale, string> = {
-  zh: 'zh-CN',
   en: 'en',
   it: 'it',
-  ru: 'ru',
 };
 
 function systemLocale(): Locale {
   try {
     const tag = String(navigator.language ?? '').toLowerCase();
-    if (tag.startsWith('zh')) return 'zh';
     if (tag.startsWith('it')) return 'it';
-    if (tag.startsWith('ru')) return 'ru';
     return 'en';
   } catch {
     return 'en';
@@ -37,7 +34,7 @@ function systemLocale(): Locale {
 function readInitial(): Locale {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === 'zh' || stored === 'en' || stored === 'it' || stored === 'ru') return stored;
+    if (stored === 'en' || stored === 'it') return stored;
   } catch {
     // Private mode / storage disabled → system language below.
   }
@@ -58,19 +55,8 @@ export function subscribeLocale(onChange: () => void): () => void {
   return () => { subscribers.delete(onChange); };
 }
 
-export function localeLanguageName(locale: Locale): 'Chinese' | 'English' | 'Italian' | 'Russian' {
-  if (locale === 'zh') return 'Chinese';
-  if (locale === 'it') return 'Italian';
-  if (locale === 'ru') return 'Russian';
-  return 'English';
-}
-
-export function localizedCatalogText(
-  english: string,
-  chinese: string,
-  locale: Locale = current,
-): string {
-  return locale === 'zh' ? chinese : english;
+export function localeLanguageName(locale: Locale): 'English' | 'Italian' {
+  return locale === 'it' ? 'Italian' : 'English';
 }
 
 function notifySubscribers(): void {
@@ -113,7 +99,7 @@ export function t(zh: string, params?: Record<string, string | number>): string 
 }
 
 /** Two-way data localization: **data** names (template names, etc.) are displayed according to the current language in the table lookup. If not found, they are returned as they are.
- * English key data (211 built-in items) zh state walking ZH_DATA; Chinese key data (self-made package) en state walking EN_DATA.
+ * Chinese key data (self-made package) walks EN_DATA / IT_DATA; English key data is shown as is.
  * It is only used for display and does not change the data itself (the name is also a reference key). */
 export function tData(text: string): string {
   const { data, dataFallback } = localeDicts(current);

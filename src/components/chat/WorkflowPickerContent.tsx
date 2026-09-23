@@ -1,4 +1,4 @@
-import { localizedCatalogText, useT } from '../../i18n/locale';
+import { useT } from '../../i18n/locale';
 import { CREATIVE_SKILLS, allCreativeSkills } from '../../agent/skills/skills-catalog';
 import { Icon } from '../icons';
 
@@ -17,9 +17,7 @@ export function WorkflowPickerContent({
 }: WorkflowPickerContentProps) {
   const t = useT();
   const builtinIds = new Set(CREATIVE_SKILLS.map((skill) => skill.id));
-  const skillName = (skill: { name: string; nameZh: string }) => (
-    localizedCatalogText(skill.name, skill.nameZh)
-  );
+  const skillName = (skill: { name: string }) => skill.name;
 
   return (
     <>

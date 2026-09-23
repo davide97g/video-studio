@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { createElement, createRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { ensureLocaleDict, setLocale, tData } from '../../i18n/locale.ts';
-import { TEMPLATES } from '../../editor/initial.ts';
 import type { RefItem } from './ChatComposer.tsx';
-
-setLocale('zh');
-// Dictionaries are fetched per locale (see i18n/dictRegistry.ts); tData() only
-// resolves once the active one has landed, exactly as main.tsx awaits at boot.
-await ensureLocaleDict('zh');
-for (const template of TEMPLATES) {
-  const alreadyChinese = /[\u3400-\u9fff]/.test(template.name);
-  assert.equal(
-    alreadyChinese || tData(template.name) !== template.name,
-    true,
-    `built-in MG template is missing a Chinese display name: ${template.name}`,
-  );
-}
 
 const noop = () => undefined;
 const selectedRefs: RefItem[] = [
@@ -38,10 +23,10 @@ const vite = await createServer({
     load(id) {
       if (id !== testLocaleId) return null;
       return `
-        export const getLocale = () => 'zh';
+        export const getLocale = () => 'it';
         export const t = (text) => text;
         export const tData = (text) =>
-          text === 'Bar Chart - Annual Sales' ? '柱状图 · 年度销售' : text;
+          text === 'Bar Chart - Annual Sales' ? 'Grafico a barre · Vendite annuali' : text;
         export const useT = () => t;
       `;
     },
@@ -77,7 +62,7 @@ try {
   await vite.close();
 }
 
-assert.match(composerMarkup, /@柱状图 · 年度销售/, 'built-in template chips should show their localized catalog name');
+assert.match(composerMarkup, /@Grafico a barre · Vendite annuali/, 'built-in template chips should show their localized catalog name');
 assert.match(composerMarkup, /@我的自定义模板/, 'unmatched custom template chips should keep their original name');
 assert.match(composerMarkup, /@7月7日\.mp4/, 'non-template references should keep the media asset name');
 assert.deepEqual(selectedRefs, originalRefs, 'localized display must not mutate the underlying references');

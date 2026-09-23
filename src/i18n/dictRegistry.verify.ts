@@ -1,27 +1,25 @@
 // Locale dictionaries moved from static imports to a per-locale lazy fetch, so
 // t()/tData() now read a table that may not be loaded yet. This pins the lookup
 // semantics that were previously inlined in locale.ts, per language:
-//   t:     zh → key · en → EN · it → IT then EN · ru → RU only (no EN fallback)
-//   tData: zh → ZH_DATA · en → EN_DATA · it → IT_DATA then EN_DATA · ru → EN_DATA
+//   t:     en → EN · it → IT then EN
+//   tData: en → EN_DATA · it → IT_DATA then EN_DATA
 // and the "never go blank" contract while a dictionary is still in flight.
 // npx tsx src/i18n/dictRegistry.verify.ts
 import assert from 'node:assert/strict';
 
 Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
-  value: { getItem: () => 'zh', setItem: () => undefined },
+  value: { getItem: () => 'en', setItem: () => undefined },
 });
 Object.defineProperty(globalThis, 'document', {
   configurable: true,
-  value: { documentElement: { lang: 'zh-CN' } },
+  value: { documentElement: { lang: 'en' } },
 });
 
 const { ensureLocaleDict, setLocale, t, tData } = await import('./locale.ts');
 const { localeDicts } = await import('./dictRegistry.ts');
 const { EN } = await import('./dict/en');
 const { IT } = await import('./dict/it');
-const { RU } = await import('./dict/ru');
-const { ZH_DATA } = await import('./dict/zh');
 const EN_DATA = (await import('./dict/en/templates-data')).default;
 const IT_DATA = (await import('./dict/it/templates-data')).default;
 
@@ -70,33 +68,9 @@ function onlyIn(has: Record<string, string>, lacks: Record<string, string>): str
     'it is wired to fall back to EN_DATA for data names');
 }
 
-// ── ru: no English fallback for UI copy, but EN_DATA for data names ──────────
-{
-  setLocale('ru');
-  await ensureLocaleDict('ru');
-  const russian = Object.keys(RU)[0]!;
-  assert.equal(t(russian), RU[russian], 'ru reads the Russian dictionary');
-  const englishOnly = onlyIn(EN, RU);
-  assert.equal(t(englishOnly), englishOnly,
-    'an untranslated key stays Chinese in ru — it must NOT fall back to English');
-  const dataKey = Object.keys(EN_DATA)[0]!;
-  assert.equal(tData(dataKey), EN_DATA[dataKey], 'ru data names still read EN_DATA');
-}
-
-// ── zh: the key language needs no UI table, only data names ─────────────────
-{
-  setLocale('zh');
-  await ensureLocaleDict('zh');
-  const english = Object.keys(EN)[0]!;
-  assert.equal(t(english), english, 'zh returns the key verbatim');
-  const dataKey = Object.keys(ZH_DATA)[0]!;
-  assert.equal(tData(dataKey), ZH_DATA[dataKey], 'zh data names read ZH_DATA');
-}
-
 // ── placeholders survive the table swap ─────────────────────────────────────
 {
-  setLocale('zh');
-  assert.equal(t('已选 {n} 项', { n: 3 }), '已选 3 项', 'placeholders are still substituted');
+  assert.equal(t('这个键不存在 {n} 项', { n: 3 }), '这个键不存在 3 项', 'placeholders are still substituted');
   assert.equal(t('缺少 {missing}', {}), '缺少 {missing}', 'an absent param leaves the placeholder');
 }
 

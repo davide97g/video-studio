@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { theme } from '../../theme';
-import { localizedCatalogText, useT } from '../../i18n/locale';
+import { useT } from '../../i18n/locale';
 import { Icon, type IconName } from '../icons';
 import { MenuDrillHeader } from '../timeline/MenuDrillHeader';
 import { findSkill, setCustomSkills, allCreativeSkills } from '../../agent/skills/skills-catalog';
@@ -33,9 +33,8 @@ export const WORKFLOW_POPOVER_WIDTH = 400;
 
 export function ChatComposer(props: ChatComposerProps) {
   const t = useT();
-  // The skill catalog comes with its own official English name, which can be used directly in English without duplication in the dictionary; the summary is only in Chinese, so use t().
-  const skillName = (s: { name: string; nameZh: string }): string =>
-    localizedCatalogText(s.name, s.nameZh);
+  // The skill catalog carries its own English name; the summary is only in Chinese, so use t().
+  const skillName = (s: { name: string }): string => s.name;
   const {
     value, onChange, onSubmit, onStop, onEnhance, enhancing, running, mode, onModeChange,
     autoApply, onAutoApplyChange, contextUsage, selecting, onToggleSelecting,

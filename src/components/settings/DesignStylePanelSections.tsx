@@ -14,18 +14,11 @@ import {
   searchFontCatalog,
   type FontCatalogEntry,
 } from '../../fonts/googleFontCatalog';
-import type { Locale } from '../../i18n/locale';
 import { useT } from '../../i18n/locale';
 import type { OwnedStyle } from '../../persist/ownedStyleStore';
 import { theme, themeAlpha } from '../../theme';
 import { Icon } from '../icons';
 import { DesignStyleTransferButtons } from './DesignStyleTransferButtons';
-import {
-  localizeDesignFontRole,
-  localizeDesignPresetName,
-  localizeDesignRole,
-  localizeDesignStyleGuide,
-} from './designStyleLocalization';
 import type { useDesignStylePanelModel } from './useDesignStylePanelModel';
 
 type Model = ReturnType<typeof useDesignStylePanelModel>;
@@ -86,7 +79,7 @@ function StyleRow({ colors, thumbnailUrl, name, title, selected, onClick, onDele
   </div>;
 }
 
-function PresetStyleList({ model, locale }: { model: Model; locale: Locale }) {
+function PresetStyleList({ model }: { model: Model }) {
   const t = useT();
   return <>
     <div style={styleList}>
@@ -95,8 +88,8 @@ function PresetStyleList({ model, locale }: { model: Model; locale: Locale }) {
     </div>
     <div style={{ ...sectionTitle, marginTop: 12 }}>{t('预设')}</div>
     <div style={styleList}>{DESIGN_STYLE_PRESETS.map((preset) => (
-      <StyleRow key={preset.id} name={localizeDesignPresetName(preset.name, locale)}
-        title={localizeDesignStyleGuide(preset.style.styleGuide ?? '', locale)}
+      <StyleRow key={preset.id} name={preset.name}
+        title={preset.style.styleGuide ?? ''}
         colors={preset.style.colors.map((color) => color.value)} thumbnailUrl={preset.thumbnailUrl}
         selected={sameStyle(model.draft, preset.style)}
         onClick={() => { model.setDraft(preset.style); model.library.setSelectedOwnedId(null); }} />
@@ -127,11 +120,11 @@ function OwnedStyleList({ model }: { model: Model }) {
   </>;
 }
 
-function StyleSelectorSection({ model, locale }: { model: Model; locale: Locale }) {
+function StyleSelectorSection({ model }: { model: Model }) {
   const t = useT();
   return <section>
     <div style={sectionTitle}>{t('选择 MG 动画的视觉风格')}</div>
-    <PresetStyleList model={model} locale={locale} />
+    <PresetStyleList model={model} />
     <OwnedStyleList model={model} />
   </section>;
 }
@@ -154,7 +147,7 @@ function MetadataSection({ model }: { model: Model }) {
   </section>;
 }
 
-function ColorsSection({ model, locale }: { model: Model; locale: Locale }) {
+function ColorsSection({ model }: { model: Model }) {
   const t = useT();
   return <section>
     <div style={sectionTitle}>{t('配色')}</div>
@@ -163,7 +156,7 @@ function ColorsSection({ model, locale }: { model: Model; locale: Locale }) {
       return <label key={role} style={colorRow}>
         <input type="color" value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : '#000000'}
           onChange={(event) => model.setColor(role, event.target.value)} style={colorInput(value)} />
-        <span title={role} style={colorLabel}>{COLOR_LABEL[role] ? t(COLOR_LABEL[role]) : localizeDesignRole(role, locale)}</span>
+        <span title={role} style={colorLabel}>{COLOR_LABEL[role] ? t(COLOR_LABEL[role]) : role}</span>
         <input value={value} placeholder="#—" onChange={(event) => model.setColor(role, event.target.value)} style={hexInput} />
       </label>;
     })}</div>
@@ -234,12 +227,12 @@ function FontField({ label, role, value, onChange }: {
   </div>;
 }
 
-function FontsSection({ model, locale }: { model: Model; locale: Locale }) {
+function FontsSection({ model }: { model: Model }) {
   const t = useT();
   return <section>
     <div style={sectionTitle}>{t('字体')}</div>
     <div style={fontGrid}>{model.fontRoles.map((role) => <FontField key={role}
-      label={FONT_LABEL[role] ? t(FONT_LABEL[role]) : localizeDesignFontRole(role, locale)} role={role}
+      label={FONT_LABEL[role] ? t(FONT_LABEL[role]) : role} role={role}
       value={fontOf(model.draft, role) ?? ''} onChange={(value) => model.setFont(role, value)} />)}</div>
   </section>;
 }
@@ -270,12 +263,12 @@ function PreviewSection({ model }: { model: Model }) {
   </section>;
 }
 
-export function DesignStylePanelBody({ model, locale }: { model: Model; locale: Locale }) {
+export function DesignStylePanelBody({ model }: { model: Model }) {
   return <div style={body}>
-    <StyleSelectorSection model={model} locale={locale} />
+    <StyleSelectorSection model={model} />
     <MetadataSection model={model} />
-    <ColorsSection model={model} locale={locale} />
-    <FontsSection model={model} locale={locale} />
+    <ColorsSection model={model} />
+    <FontsSection model={model} />
     <GuideSection model={model} />
     <PreviewSection model={model} />
   </div>;
