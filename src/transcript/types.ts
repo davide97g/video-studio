@@ -77,6 +77,11 @@ export const TRANSCRIPTION_PROVIDER_IDS = [
 
 export type TranscriptionProviderId = (typeof TRANSCRIPTION_PROVIDER_IDS)[number];
 
+/** Fork defaults: free on-device whisper, Italian, single speaker. */
+export const DEFAULT_TRANSCRIPTION_PROVIDER: TranscriptionProviderId = 'local';
+export const DEFAULT_TRANSCRIPTION_LANGUAGE = 'it';
+export const DEFAULT_TRANSCRIPTION_DIARIZATION = false;
+
 export function isTranscriptionProviderId(value: unknown): value is TranscriptionProviderId {
   return typeof value === 'string'
     && (TRANSCRIPTION_PROVIDER_IDS as readonly string[]).includes(value);

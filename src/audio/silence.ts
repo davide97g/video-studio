@@ -26,9 +26,9 @@ export interface SilenceSpan {
 export interface SilenceParams {
   /** Silence threshold relative to the recording's RMS reference (dB, default -26; more negative = more conservative) */
   thresholdDb?: number;
-  /** Only delete static segments that are at least this long (ms, default 600) */
+  /** Only delete static segments that are at least this long (ms, default 500) */
   minSilenceMs?: number;
-  /** Breathing ports reserved on each side (ms, default 150) */
+  /** Breathing ports reserved on each side (ms, default 120) */
   padMs?: number;
 }
 
@@ -42,8 +42,8 @@ export interface SilenceAnalysisContext {
 
 export const SILENCE_DEFAULTS: Required<SilenceParams> = {
   thresholdDb: -26,
-  minSilenceMs: 600,
-  padMs: 150,
+  minSilenceMs: 500,
+  padMs: 120,
 };
 
 /** Below this dBFS reference the whole recording lacks enough acoustic evidence to classify. */

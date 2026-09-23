@@ -1,4 +1,5 @@
 import { loadTranscriptionSource, transcriptionSourceForPath, TranscriptionError } from './assemblyai';
+import { DEFAULT_TRANSCRIPTION_DIARIZATION, DEFAULT_TRANSCRIPTION_LANGUAGE } from './types';
 import type {
   AssemblyAiCheckpointWriter,
   TranscribeOptions,
@@ -141,8 +142,8 @@ export async function genericCloudTranscribePath(
   const result = await postTranscription(
     provider,
     blob,
-    opts.languageCode ?? 'zh',
-    opts.diarize ?? true,
+    opts.languageCode ?? DEFAULT_TRANSCRIPTION_LANGUAGE,
+    opts.diarize ?? DEFAULT_TRANSCRIPTION_DIARIZATION,
   );
   await onCheckpoint({ providerStatus: 'completed' });
   return result;

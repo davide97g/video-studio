@@ -3,7 +3,7 @@ import type { PlayerRef } from '@remotion/player';
 import type { TimelineItem, TrackId } from '../editor/types';
 import { emitSelectionRef, transcriptRefFromDomSelection, useSelectionRefMode } from '../agent/selection-refs';
 import { useTranscript } from './useTranscript';
-import { wordTimelineFrame } from './edit';
+import { isFiller, wordTimelineFrame } from './edit';
 import { preferredTranscriptionProvider } from './provider';
 import { hasOperationalTranscript, type TranscriptWord } from './types';
 import { analyzeSilences } from './segment';
@@ -137,7 +137,7 @@ export function TranscriptPanel({
     if (!hasOperationalTranscript(focusItem)) return;
     const w = focusItem.transcript;
     const { count, savedMs } = analyzeSilences(w, compressSec * 1000);
-    const fillers = w.filter((x) => /^[\s]*([uU][hm]+|[eE]r+m?|嗯|呃|啊|唔|额)[\s.,]*$/.test(x.text)).length;
+    const fillers = w.filter((x) => isFiller(x.text)).length;
     onCleanScript(focusItem.id, { silenceFrames: Math.round(compressSec * fps), removeFillers });
     setPauseResult(
       t('已压缩 {count} 处长停顿到 {sec}s（约省 {saved}s）', { count, sec: compressSec, saved: (savedMs / 1000).toFixed(1) })

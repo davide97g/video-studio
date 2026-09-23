@@ -1,6 +1,9 @@
 // Transcription provider routing. Credentials remain server-side; local and
 // AssemblyAI keep their specialized execution paths.
 import {
+  DEFAULT_TRANSCRIPTION_DIARIZATION,
+  DEFAULT_TRANSCRIPTION_LANGUAGE,
+  DEFAULT_TRANSCRIPTION_PROVIDER,
   isTranscriptionProviderId,
   type TranscriptResult,
   type TranscriptionProviderId,
@@ -59,7 +62,7 @@ export function preferredTranscriptionProvider(): TranscriptionProviderId {
   } catch {
     // SSR / private browsing: fall through to the default.
   }
-  return 'assemblyai';
+  return DEFAULT_TRANSCRIPTION_PROVIDER;
 }
 
 export function preferredTranscriptionLanguage(): string {
@@ -69,7 +72,7 @@ export function preferredTranscriptionLanguage(): string {
   } catch {
     // SSR / private browsing: fall through to the default.
   }
-  return 'zh';
+  return DEFAULT_TRANSCRIPTION_LANGUAGE;
 }
 
 export function preferredTranscriptionDiarization(): boolean {
@@ -80,7 +83,7 @@ export function preferredTranscriptionDiarization(): boolean {
   } catch {
     // SSR / private browsing: fall through to the default.
   }
-  return true;
+  return DEFAULT_TRANSCRIPTION_DIARIZATION;
 }
 
 export function setPreferredTranscriptionProvider(provider: TranscriptionProviderId): void {

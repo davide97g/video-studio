@@ -2,8 +2,8 @@ import type { AgentToolSchema } from '../../tool-schema';
 
 const SILENCE_DEFAULTS = {
   thresholdDb: -26,
-  minSilenceMs: 600,
-  padMs: 150,
+  minSilenceMs: 500,
+  padMs: 120,
 } as const;
 
 export const SILENCE_TOOL_SCHEMAS: AgentToolSchema[] = [

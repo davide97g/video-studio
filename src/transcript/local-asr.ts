@@ -2,7 +2,7 @@
 // Reuses the shared audio-extract pipeline (/api/extract-audio → 16 kHz mono);
 // the worker picks backend + model tier per device profile (WebGPU on
 // Metal/D3D12/Vulkan, wasm fallback). No uploads, no API key, offline-capable.
-import type { TranscriptResult } from './types';
+import { DEFAULT_TRANSCRIPTION_LANGUAGE, type TranscriptResult } from './types';
 import type { AsrConfig, AsrResult, AsrDevice, LocalAsrWorkerResponse } from './local-asr-types';
 import { chooseAsrConfig, detectDeviceProfile, markAsrWebgpuBroken } from './deviceProfile';
 import {
@@ -288,7 +288,7 @@ export async function localTranscribePathResumable(
     const native = await tryDesktopNativeAsr({
       sourcePath: nativeSource,
       config,
-      language: opts.languageCode ?? 'zh',
+      language: opts.languageCode ?? DEFAULT_TRANSCRIPTION_LANGUAGE,
       onProgress: (progress, file) => reportModelProgress(onWait, progress, file),
       onFallback: () => onWait?.('桌面原生推理不可用，已回退浏览器引擎'),
     });
@@ -307,7 +307,7 @@ export async function localTranscribePathResumable(
   client.attachProgress((progress, file) => reportModelProgress(onWait, progress, file));
   await runTranscriptionStage('模型加载', () => client.ensureLoaded(config));
   await onCheckpoint({ ...checkpoint, providerStatus: 'processing' });
-  const result = await runTranscriptionStage('模型推理', () => client.transcribe(samples, opts.languageCode ?? 'zh'));
+  const result = await runTranscriptionStage('模型推理', () => client.transcribe(samples, opts.languageCode ?? DEFAULT_TRANSCRIPTION_LANGUAGE));
   await onCheckpoint({ ...checkpoint, providerStatus: 'completed' });
   return toTranscriptResult(result);
 }

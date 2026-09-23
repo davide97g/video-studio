@@ -3,6 +3,7 @@
 // memory) — the shipped build is identical everywhere, the choice is made at runtime.
 // P0 note: thresholds are initial estimates; calibrate with real devices before release.
 import { asrModelEntry } from '../../shared/asr-models';
+import { desktopNativeInferenceEnabled } from './desktop-inference-preference';
 import type { AsrConfig, AsrDevice, AsrModelTier, DeviceProfile } from './local-asr-types';
 
 const DEFAULT_MEMORY_GB = 8;
@@ -67,7 +68,7 @@ export function chooseAsrConfig(profile: DeviceProfile): AsrConfig {
   const tier: AsrModelTier = preferred === 'tiny' || preferred === 'base'
     || preferred === 'small' || preferred === 'medium' || preferred === 'large-v3-turbo'
     ? preferred
-    : 'base';
+    : defaultAsrTier();
   const model = asrModelEntry(tier);
   if (!model) throw new Error(`Unsupported local ASR model tier: ${tier}`);
   // WebGPU is an explicit opt-in (settings → 本地模型 → WebGPU 加速) and only
@@ -83,6 +84,12 @@ export function chooseAsrConfig(profile: DeviceProfile): AsrConfig {
     ? 'webgpu'
     : 'wasm';
   return { device, modelTier: tier, modelId: model.modelId, revision: model.revision };
+}
+
+/** Fork default: the desktop shell runs whisper.cpp on Metal, fast enough for
+ *  large-v3-turbo (much better Italian than base). Browser wasm keeps base. */
+function defaultAsrTier(): AsrModelTier {
+  return desktopNativeInferenceEnabled() ? 'large-v3-turbo' : 'base';
 }
 
 const ASR_BACKEND_KEY = 'cc.asrBackend';

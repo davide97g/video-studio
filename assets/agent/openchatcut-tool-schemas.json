@@ -4849,13 +4849,13 @@
             "type": "number",
             "minimum": 200,
             "maximum": 10000,
-            "description": "Only remove pauses at least this long (default 600ms)."
+            "description": "Only remove pauses at least this long (default 500ms)."
           },
           "padMs": {
             "type": "number",
             "minimum": 0,
             "maximum": 1000,
-            "description": "Breathing room kept on each side of a cut (default 150ms)."
+            "description": "Breathing room kept on each side of a cut (default 120ms)."
           },
           "dryRun": {
             "type": "boolean",

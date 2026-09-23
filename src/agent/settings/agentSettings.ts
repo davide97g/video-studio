@@ -1,4 +1,5 @@
 import {
+  DEFAULT_TRANSCRIPTION_PROVIDER,
   isTranscriptionProviderId,
   type TranscriptionProviderId,
 } from '../../transcript/types';
@@ -193,12 +194,12 @@ export function effectiveTranscriptionProvider(
   args?: Readonly<Record<string, unknown>>,
 ): TranscriptionProviderId {
   if (args?.provider !== undefined) {
-    return isTranscriptionProviderId(args.provider) ? args.provider : 'assemblyai';
+    return isTranscriptionProviderId(args.provider) ? args.provider : DEFAULT_TRANSCRIPTION_PROVIDER;
   }
   try {
     const saved = globalThis.localStorage?.getItem('cc.transcriptionProvider');
-    return isTranscriptionProviderId(saved) ? saved : 'assemblyai';
+    return isTranscriptionProviderId(saved) ? saved : DEFAULT_TRANSCRIPTION_PROVIDER;
   } catch {
-    return 'assemblyai';
+    return DEFAULT_TRANSCRIPTION_PROVIDER;
   }
 }

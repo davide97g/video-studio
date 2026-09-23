@@ -348,7 +348,12 @@ export function splitClipTranscript(
 }
 
 // Fixed filler tokens clean_script strips ("mechanical clean" — no LLM).
-const FILLER = new Set(['um', 'umm', 'uh', 'uhh', 'uhm', 'er', 'erm', 'ah', 'hmm', 'mmm', '嗯', '呃', '啊', '唔', '额']);
+// Italian hesitations (ehm, eh, mh…) are pure padding; context words like
+// "cioè", "tipo", "allora" are left to the agent's judgement.
+const FILLER = new Set([
+  'um', 'umm', 'uh', 'uhh', 'uhm', 'er', 'erm', 'ah', 'hmm', 'mmm', '嗯', '呃', '啊', '唔', '额',
+  'ehm', 'ehmm', 'emm', 'eh', 'ehh', 'mh', 'mmh', 'mhm', 'hem',
+]);
 
 export function isFiller(text: string): boolean {
   const t = text.toLowerCase().replace(/[^a-z一-鿿]/g, '');

@@ -20,6 +20,17 @@ import {
 } from './transcribe-jobs';
 import type { TranscriptWord } from './types';
 
+// This suite drives the AssemblyAI path; the fork's default provider is local ASR.
+const storage = new Map<string, string>([['cc.transcriptionProvider', 'assemblyai']]);
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => { storage.set(key, value); },
+    removeItem: (key: string) => { storage.delete(key); },
+  },
+});
+
 const originalFetch = globalThis.fetch;
 const projectId = 'project-asr-verify';
 const providerStatus = (status: AssemblyAiProviderStatus | undefined): TranscriptionProviderStatus => {
