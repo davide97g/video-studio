@@ -57,5 +57,4 @@ export default {
   '深字红底高亮': 'Testo scuro su highlight rosso',
   '青白字 + 荧光绿': 'Testo bianco freddo + verde neon',
   '科技风青绿高亮': 'Highlight verde acqua in stile tech',
-  '中文展示字体': 'Font display cinese',
 } as Record<string, string>;

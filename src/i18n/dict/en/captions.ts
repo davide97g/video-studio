@@ -49,7 +49,6 @@ export default {
   '深字红底高亮': 'Dark text on a red highlight',
   '青白字 + 荧光绿': 'Cool white type + neon green',
   '科技风青绿高亮': 'Techy teal highlight',
-  '中文展示字体': 'Chinese display typeface',
   // CaptionsControls — Panel header/state
   '字幕': 'Captions',
   '收起': 'Collapse',

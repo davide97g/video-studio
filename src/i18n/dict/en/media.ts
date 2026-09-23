@@ -99,7 +99,6 @@ export default {
   // upload.ts
   '上传失败 ({status})': 'Upload failed ({status})',
   '视频兼容性处理失败：{error}': 'Video compatibility processing failed: {error}',
-  '不支持的文件类型（视频 / 图片 / 音频 / GIF / SVG）': 'Unsupported file type (video / image / audio / GIF / SVG)',
   // clipExport.ts
   '{verb}失败（{status}）': '{verb} failed ({status})',
   '导出': 'Export',
@@ -121,18 +120,6 @@ export default {
   '上传中': 'Uploading',
   '上传已取消': 'Upload canceled',
   '文件过大，无法上传': 'File too large to upload',
-  // Phone-to-desktop media transfer
-  '正在建立局域网上传通道…': 'Opening a local network upload channel…',
-  '选择素材，上传完成后会自动进入媒体池': 'Choose media; completed uploads appear in the media pool automatically',
-  '局域网地址': 'Local network address',
-  '复制链接': 'Copy link',
-  '复制失败，请手动复制链接': 'Copy failed. Copy the link manually.',
-  '通道将在 {seconds} 秒后关闭': 'Channel closes in {seconds} seconds',
-  '上传通道已过期，请关闭后重试': 'The upload channel expired. Close and try again.',
-  '已接收并导入 {n} 个素材': '{n} media files received and imported',
-  'HEIC 转换失败': 'HEIC conversion failed',
-  '仅在本次会话中临时开放素材上传，不会暴露编辑器或 API 密钥。': 'Only media upload is temporarily available for this session. The editor and API keys remain private.',
-  '正在完成导入…': 'Finishing imports…',
   '完成': 'Done',
   // Optional local semantic media search
   '语义搜索': 'Semantic search',
