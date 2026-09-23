@@ -19,3 +19,4 @@ Keep this list current so upstream fixes can be cherry-picked by hand.
 - Silence defaults 500ms min / 120ms pad (`src/audio/silence.ts`, `src/agent/tools/schemas/silence-tools.ts`).
 - DaVinci edit-page parity: linked-selection + position-lock timeline flags (`setTimelineLocks`), track solo, clip count, clip colour flags (`setItemColor`), Home/End, stop, loop (`Mod + Slash`), HH:MM:SS:FF ruler timecode, playhead-anchored zoom. Regression: `src/editor/davinciParity.verify.ts`.
 - Shortcut matcher: `Slash` token binds the `/` key (upstream `zone-clip` "/" never parsed).
+- Claude Code wiring: `.mcp.json` authenticates through `scripts/mcp-auth-headers.mjs` (`headersHelper`; resolves the dev-profile or default-library MCP token per connection); `.claude/skills/openchatcut` links the upstream skill.

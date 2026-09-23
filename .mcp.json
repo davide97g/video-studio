@@ -3,10 +3,7 @@
     "openchatcut": {
       "type": "http",
       "url": "http://localhost:5199/api/external-mcp/mcp",
-      "headers": {
-        "x-openchatcut-mcp-client": "claude-code",
-        "x-openchatcut-mcp-surface": "external"
-      }
+      "headersHelper": "node scripts/mcp-auth-headers.mjs"
     }
   }
 }
