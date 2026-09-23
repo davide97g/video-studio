@@ -27,6 +27,8 @@ Keep this list current so upstream fixes can be cherry-picked by hand.
 - whisper.cpp BPE pieces merge into words across segments and keep decimals (`4.8`) on both the CLI and server paths (`desktop/native-asr-utils.ts`).
 - Real cuts for word edits on video (`src/editor/videoWordCuts.ts`): striking words / capping pauses on a video clip splits it and ripples (one undo step) instead of marking words while the picture kept playing. Splits give each video piece the words inside its own media window (`src/editor/clipTranscriptWindow.ts`). The highlight tool trims video by media window.
 - Claude Code skill `.claude/skills/yt-rough-cut` (Italian rough cut workflow).
+- Removed upstream features not used here: phone-to-desktop QR upload (`qrcode`, `heic-to`), Chinese and Russian UI locales (Chinese strings stay as dictionary keys and last-resort fallback; server messages default to English), nine Chinese display fonts (Noto Sans SC stays as the offline caption default), the `deyi-card` caption style, the koubo-scenes template pack, JianYing/CapCut draft export (`export_jianying_draft`, `occ export`), README_ZH, the upstream CHANGELOG, issue templates and Windows-only CI.
+- Search tokenizer: `Intl.Segmenter` replaces `jieba-wasm` (`server/storage/search-tokenizer.ts`).
 
 ## Leftovers (as of 2026-09-23)
 
