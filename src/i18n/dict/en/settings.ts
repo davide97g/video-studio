@@ -407,7 +407,7 @@ export default {
   '删除此风格': 'Delete this style',
   '中文': 'Chinese',
   '西文': 'Latin',
-  '如 Inter / 得意黑': 'e.g. Inter / Smiley Sans',
+  '如 Inter / Playfair Display': 'e.g. Inter / Playfair Display',
   '从清单选择字体': 'Pick a font from the list',
 
   // ── SkinPicker (skin photo official theme name) ──

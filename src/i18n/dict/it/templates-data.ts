@@ -15,15 +15,6 @@ export default {
   '竖屏·便签贴纸': 'Verticale · Nota adesiva',
   '竖屏·互动提示': 'Verticale · Invito all’interazione',
   '竖屏·期数角标': 'Verticale · Badge episodio',
-  '口播·米色格纹（横）': 'Parlato · Carta a griglia beige (16:9)',
-  '口播·奶咖横线（横）': 'Parlato · Carta a righe caffellatte (16:9)',
-  '口播·黑板报（横）': 'Parlato · Lavagna (16:9)',
-  '口播·侧栏拼贴（横）': 'Parlato · Collage con barra laterale (16:9)',
-  '口播·便签五五分（竖）': 'Parlato · Nota adesiva divisa a metà (9:16)',
-  '口播·点阵五五分（竖）': 'Parlato · Griglia puntinata divisa a metà (9:16)',
-  '口播·牛皮纸圆窗（竖）': 'Parlato · Finestra rotonda su carta kraft (9:16)',
-  '口播·羊皮纸（横）': 'Parlato · Pergamena (16:9)',
-  '口播·奶油拍立得（竖）': 'Parlato · Polaroid crema (9:16)',
   // Fork native templates (src/templates/native).
   'Hand-written Chapter Card': 'Card capitolo scritta a mano',
 } as Record<string, string>;

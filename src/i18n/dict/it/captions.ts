@@ -36,7 +36,6 @@ export default {
   '工坊红底': 'Rosso atelier',
   '产品绿标': 'Verde prodotto',
   '信号青': 'Ciano segnale',
-  '得意黑': 'Smiley Sans',
   '白字无底，适合口播': 'Testo bianco senza sfondo, adatto al parlato',
   '整句黑底条，经典字幕（默认）': 'Barra nera su tutta la frase, sottotitolo classico (predefinito)',
   '轻阴影，像正片字幕': 'Ombra leggera, effetto film',

@@ -289,7 +289,7 @@ const overrides: Record<string, string> = {
   '删除此风格': 'Elimina questo stile',
   '中文': 'Cinese',
   '西文': 'Latino',
-  '如 Inter / 得意黑': 'es. Inter / Smiley Sans',
+  '如 Inter / Playfair Display': 'es. Inter / Playfair Display',
   '从清单选择字体': 'Scegli un font dall’elenco',
   '皮肤': 'Tema',
 

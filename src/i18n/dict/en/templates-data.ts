@@ -16,13 +16,4 @@ export default {
   '竖屏·便签贴纸': 'Vertical · Sticky Note',
   '竖屏·互动提示': 'Vertical · Engagement Prompt',
   '竖屏·期数角标': 'Vertical · Episode Badge',
-  '口播·米色格纹（横）': 'Talking Head · Beige Grid Paper (16:9)',
-  '口播·奶咖横线（横）': 'Talking Head · Latte Ruled Paper (16:9)',
-  '口播·黑板报（横）': 'Talking Head · Chalkboard (16:9)',
-  '口播·侧栏拼贴（横）': 'Talking Head · Collage Split (16:9)',
-  '口播·便签五五分（竖）': 'Talking Head · Sticky Note Split (9:16)',
-  '口播·点阵五五分（竖）': 'Talking Head · Dot Grid Split (9:16)',
-  '口播·牛皮纸圆窗（竖）': 'Talking Head · Kraft Corner (9:16)',
-  '口播·羊皮纸（横）': 'Talking Head · Parchment (16:9)',
-  '口播·奶油拍立得（竖）': 'Talking Head · Cream Polaroid (9:16)',
 } as Record<string, string>;

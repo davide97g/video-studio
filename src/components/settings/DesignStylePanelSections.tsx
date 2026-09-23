@@ -214,7 +214,7 @@ function FontField({ label, role, value, onChange }: {
   return <div ref={boxRef} style={fontField}>
     <span title={role} style={fontLabel}>{t(label)}</span>
     <div style={{ position: 'relative' }}>
-      <input value={value} placeholder={t('如 Inter / 得意黑')} onFocus={() => setOpen(true)}
+      <input value={value} placeholder={t('如 Inter / Playfair Display')} onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)} onChange={(event) => { onChange(event.target.value); setOpen(true); }}
         onKeyDown={(event) => { if (event.key === 'Escape') close(); }} style={{ ...textInput, paddingRight: 26 }} />
       <button type="button" aria-label={t('从清单选择字体')}

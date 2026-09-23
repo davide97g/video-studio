@@ -36,7 +36,6 @@ const CAT_LABEL: Record<string, string> = {
   'title-cards': '标题卡片',
   'social-media': '社交媒体',
   'social-shorts': '竖屏自媒体',
-  'koubo-scenes': '口播场景',
   插件: '插件',
   扩展: '扩展',
   uncategorized: '未分类',

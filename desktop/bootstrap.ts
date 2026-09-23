@@ -6,7 +6,7 @@
 // of app.asar.unpacked — aborts module evaluation before any of our code runs.
 // The process then exits into a console a double-click never has: no window, no
 // dialog, nothing to report. That is issue #140's first failure
-// (`Cannot find package 'jieba-wasm'`), and neither boot()'s catch nor the
+// (`Cannot find package '<dependency>'`), and neither boot()'s catch nor the
 // packaged asset preflight can reach it, because both live inside the bundle
 // that failed to load. Keeping the application in a second bundle that this one
 // imports dynamically turns that abort into a catchable rejection.

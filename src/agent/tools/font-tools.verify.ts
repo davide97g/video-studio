@@ -42,8 +42,8 @@ assert.strictEqual(inter.ok, true);
 assert.ok(inter.results.some((r) => r.family === 'Inter' && r.loadable));
 
 // Chinese alias → bundled local font (loadable, source:'bundled')
-const deyi = searchFontCatalog('得意黑');
-assert.ok(deyi.some((r) => r.family === 'Smiley Sans' && r.loadable && r.source === 'bundled'));
+const siyuan = searchFontCatalog('思源黑体');
+assert.ok(siyuan.some((r) => r.family === 'Noto Sans SC' && r.loadable && r.source === 'bundled'));
 
 // every bundled family + its Chinese aliases hit the search catalog
 for (const font of LOCAL_CJK_FONTS) {
@@ -56,10 +56,10 @@ for (const font of LOCAL_CJK_FONTS) {
 }
 
 // search_fonts tool surfaces bundled fonts with source marker
-const douyin = await execFontTool('search_fonts', { query: '抖音美好体' }, ctx) as {
+const noto = await execFontTool('search_fonts', { query: '思源黑体' }, ctx) as {
   ok: boolean; results: Array<{ family: string; loadable: boolean; source: string }>;
 };
-assert.ok(douyin.results.some((r) => r.family === 'Douyin Meihao Ti' && r.loadable && r.source === 'bundled'));
+assert.ok(noto.results.some((r) => r.family === 'Noto Sans SC' && r.loadable && r.source === 'bundled'));
 
 // every mapped URL points at a real woff2 under assets/
 const assetsDir = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..', 'assets');
@@ -71,19 +71,18 @@ for (const font of LOCAL_CJK_FONTS) {
 }
 
 // alias resolution + ensureLocalFont promise cache (node path: no FontFace, still cached)
-assert.strictEqual(findLocalFont('轻松手写体一')?.family, 'Qingsong Shouxie Ti Yi');
 assert.strictEqual(findLocalFont('新青年'), undefined);
 assert.strictEqual(findLocalFont('思源黑体')?.family, 'Noto Sans SC');
 assert.strictEqual(findLocalFont('鸿蒙'), undefined);
 assert.strictEqual(findLocalFont('Comic Sans MS'), undefined);
-assert.strictEqual(ensureLocalFont('得意黑'), ensureLocalFont('Smiley Sans'));
-await ensureLocalFont('得意黑');
+assert.strictEqual(ensureLocalFont('思源黑体'), ensureLocalFont('Noto Sans SC'));
+await ensureLocalFont('思源黑体');
 await ensureLocalFont('not-a-local-font'); // non-local resolves, never throws
 
 // loadable check — bundled CJK now export-safe
 assert.strictEqual(isLoadableFontFamily('Inter'), true);
-assert.strictEqual(isLoadableFontFamily('Smiley Sans'), true);
-assert.strictEqual(isLoadableFontFamily('抖音美好体'), true);
+assert.strictEqual(isLoadableFontFamily('Noto Sans SC'), true);
+assert.strictEqual(isLoadableFontFamily('思源黑体'), true);
 assert.strictEqual(isLoadableFontFamily('Comic Sans MS'), false);
 assert.strictEqual(isLoadableFontFamily('system-ui, sans-serif'), true);
 

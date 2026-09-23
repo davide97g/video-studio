@@ -7364,7 +7364,7 @@
    "spread": 105,
    "bobAmplitude": 15,
    "introAnimation": true,
-   "fontFamily": "Pangmen Zhengdao Biaoti Ti"
+   "fontFamily": "Noto Sans SC"
   },
   "propSchema": [
    {
@@ -7430,7 +7430,7 @@
    {
     "key": "fontFamily",
     "type": "font",
-    "defaultValue": "Pangmen Zhengdao Biaoti Ti",
+    "defaultValue": "Noto Sans SC",
     "label": "字体"
    }
   ],

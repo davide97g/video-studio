@@ -28,7 +28,6 @@ export default {
   '工坊红底': 'Atelier Red',
   '产品绿标': 'Product Green',
   '信号青': 'Signal Cyan',
-  '得意黑': 'Smiley Sans',
   // One sentence description of caption style (styles.ts hint)
   '白字无底，适合口播': 'White text, no backing — great for voiceover',
   '轻阴影，像正片字幕': 'Soft shadow, like feature-film subtitles',

@@ -45,9 +45,7 @@ export const DESIGN_STYLE_PRESETS: DesignPreset[] = [
         { role: 'heading', family: 'Anton' },
         { role: 'body', family: 'Inter' },
         { role: 'quote', family: 'Dancing Script' },
-        { role: 'Chinese heading', family: 'Pangmen Zhengdao Biaoti Ti' },
         { role: 'Chinese body', family: 'Noto Sans SC' },
-        { role: 'Chinese quote', family: 'Huxiaobo Nanshen Ti' },
       ],
       styleGuide: 'MOTION Typewriter entrance — all text character-by-character at 0.4-0.6 chars/frame. No opacity, no scale, no translate. Bar fills linearly 20f. Timeline line draws left-to-right linearly. SVG halftone dot overlay uses fillOpacity (not CSS opacity). Decorative star static. No CSS opacity anywhere. COLOR Warm cream #F2EDE4. Strict duotone: deep navy #1E3A6E + red-orange #E05030. Title \'RETRO\' red outline (WebkitTextStroke), \'DECODE\' solid navy. Bars alternate. …',
     },
@@ -67,7 +65,6 @@ export const DESIGN_STYLE_PRESETS: DesignPreset[] = [
       fonts: [
         { role: 'heading', family: 'Caveat' },
         { role: 'body', family: 'Inter' },
-        { role: 'Chinese heading', family: 'Douyin Meihao Ti' },
         { role: 'Chinese body', family: 'Noto Sans SC' },
       ],
       styleGuide: 'MOTION Notebook reveal — highlighter strokes sweep behind text (width left→right). Checkmarks draw via strokeDasharray. Paper clip slides from top. Spring(damping:15) for decorative pops. Stagger 15f between groups. Timeline nodes appear along dashed line sequentially. COLOR Soft teal-green #B8D8D0 background. White paper panel #FFFFFF. Yellow highlighter #FFD700 behind key words. Text dark charcoal #2A2A2A. Grid lines #E5E7EB. Sticky note #FEF08A. …',
@@ -107,7 +104,6 @@ export const DESIGN_STYLE_PRESETS: DesignPreset[] = [
       fonts: [
         { role: 'heading', family: 'Fredoka' },
         { role: 'body', family: 'Montserrat' },
-        { role: 'Chinese heading', family: 'Huxiaobo Nanshen Ti' },
         { role: 'Chinese body', family: 'Noto Sans SC' },
       ],
       styleGuide: 'MOTION Spring(damping:14, stiffness:150, mass:0.7) bouncy pop-in. Elements scale 0→1 with overshoot. Stagger 8f between items. Decorative stars/crosses rotate in. Name tag border draws via strokeDasharray. Timeline nodes scale with spring, stagger 15f. Exit: shrink + fade last 18f. COLOR Warm off-white #F8F4EE. Primary deep blue #1B4A7A. Accent red #D44830 for dots, decorations. Bar fills warm gold/tan. Hand-drawn borders. TYPE Fredoka (rounded friendly, 600-700) headings. …',
@@ -159,7 +155,6 @@ export const DESIGN_STYLE_PRESETS: DesignPreset[] = [
       fonts: [
         { role: 'heading', family: 'Anton' },
         { role: 'body', family: 'Anton' },
-        { role: 'Chinese', family: 'Pangmen Zhengdao Biaoti Ti' },
       ],
       styleGuide: 'MOTION Word-by-word reveal — all text appears one word at a time, every 4 frames. No easing, no translate, no opacity on text — pure conditional render via string slicing. Bar fills static (appear at full width). Timeline nodes appear sequentially. Name/role appear as full blocks. Hard cut aesthetic. COLOR Deep electric blue #0A1A5C. Bright pure red #E8222C for title, bar fills, accent squares, role. White #FFFFFF for body, name, quotes, labels. Three-color system. …',
     },
@@ -176,7 +171,6 @@ export const DESIGN_STYLE_PRESETS: DesignPreset[] = [
       fonts: [
         { role: 'heading', family: 'Anton' },
         { role: 'script', family: 'Pinyon Script' },
-        { role: 'Chinese', family: 'Douyin Meihao Ti' },
       ],
       styleGuide: 'MOTION Calligraphic reveal — title letters appear one by one, alternating condensed sans + ornate script within same word. Flourish SVG lines draw via strokeDasharray (40-60f). Spring(damping:15) for badge pop-in. Bars fill linearly. Decorative asterisk rotates slowly. COLOR Bright chartreuse #D4F700 background. All text/decoration pure black #000000. White #FFFFFF pill badge. No other colors. Black curling decorative flourish lines. …',
     },
@@ -193,7 +187,6 @@ export const DESIGN_STYLE_PRESETS: DesignPreset[] = [
       fonts: [
         { role: 'heading', family: 'Anton' },
         { role: 'mono', family: 'Space Mono' },
-        { role: 'Chinese heading', family: 'Smiley Sans' },
         { role: 'Chinese body', family: 'Noto Sans SC' },
       ],
       styleGuide: 'MOTION Neon grid snap — elements appear in card-like grid cells with neon borders. Spring(damping:15) card pop-in. Bars fill linearly with neon color. Monospace text character-by-character for annotations. Hard rectangular shapes. Stagger 10f between cells. No exit — hard cut. COLOR Pure black #000000. Electric neon yellow-green #CCFF00 ONLY accent — title highlight, bars, borders, badges, timeline. Body white #FFFFFF. Two-accent: neon for emphasis, white for body. …',
@@ -313,8 +306,6 @@ export const DESIGN_STYLE_PRESETS: DesignPreset[] = [
       fonts: [
         { role: 'heading', family: 'Libre Baskerville' },
         { role: 'accent', family: 'Caveat' },
-        { role: 'Chinese heading', family: 'Smiley Sans' },
-        { role: 'Chinese accent', family: 'Douyin Meihao Ti' },
       ],
       styleGuide: 'MOTION Spring(damping:16, stiffness:130, mass:0.8) for bouncy energy. Color blocks scale in from center with overshoot. Text slides in from various directions. Stagger 6-8f. Bullet colored shapes (triangle/diamond/circle) rotate in. Timeline dots pop with scale bounce. Exit: scatter outward + fade 18f. COLOR White/cream #FAFAF5. Bold flat saturated: cobalt #1B4F8A, yellow #E8B930, red #C44532, teal #2A8B7A, orange #E87830. Text dark #1A1A1A. Each bar a different color. …',
     },
@@ -457,7 +448,6 @@ export const DESIGN_STYLE_PRESETS: DesignPreset[] = [
       fonts: [
         { role: 'heading', family: 'Anton' },
         { role: 'body', family: 'Inter' },
-        { role: 'Chinese heading', family: 'Douyin Meihao Ti' },
         { role: 'Chinese body', family: 'Noto Sans SC' },
       ],
       styleGuide: 'MOTION Dark premium entrance — elements emerge from darkness. Title textShadow red glow pulses subtly. Bars fill with red glow. Spring(damping:20, stiffness:90) smooth premium settle. Rounded glass-card panels fade in. Timeline line draws left-to-right red gradient. Stagger 20f between groups. Exit: elements dim into darkness last 20f. COLOR Near-black #0A0A0A with dark red ambient glow #8B0000 (radial gradient upper area). Text white #FFFFFF with red textShadow on title. …',

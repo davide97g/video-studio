@@ -2,7 +2,7 @@
 //
 // FTS5 (unicode61) rows are written eagerly when chat:/project: keys land in
 // the SQLite store (content-hash gated), so the index stays fresh without a
-// background job. Searches tokenize the query with the same jieba pipeline
+// background job. Searches tokenize the query with the same Intl.Segmenter pipeline
 // and rank with bm25().
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
