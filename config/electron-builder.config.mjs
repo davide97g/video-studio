@@ -96,6 +96,14 @@ export default {
     ...onnxRuntimeFilters,
     // sqlite-vec (semantic vectors): ship only the target platform's vec0 extension.
     ...sqliteVecFilters,
+    // Pulled in by @huggingface/transformers, whose Node build only loads onnxruntime-node.
+    // The renderer's copy is already bundled into dist/assets by Vite.
+    '!node_modules/onnxruntime-web/**',
+    // Bundled Copilot CLI (~260 MB). This fork drives the editor from Claude Code over MCP;
+    // server/copilot/installation.ts still finds a user-installed `copilot` on PATH.
+    '!node_modules/@github/copilot-darwin-*/**',
+    '!node_modules/@github/copilot-linux-*/**',
+    '!node_modules/@github/copilot-win32-*/**',
   ],
   asar: true,
   // Real files next to the archive (app.asar.unpacked): executables and shared libraries

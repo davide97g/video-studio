@@ -31,6 +31,8 @@ Keep this list current so upstream fixes can be cherry-picked by hand.
 - Search tokenizer: `Intl.Segmenter` replaces `jieba-wasm` (`server/storage/search-tokenizer.ts`).
 - App icon: `assets/branding/video-studio-icon.svg` (play button split by the playhead) replaces the OpenChatCut logo; `npm run icon:build` regenerates the macOS `.icns`, the dev Dock PNG and `public/video-studio-icon.png` (Windows/Linux, favicon, in-app `BrandMark`). Dev launches set the Dock icon (`desktop/main.ts`). Product name, app id and the OpenChatCut wordmark are unchanged.
 - Dev tooling: `npm test` runs the leaves of `test:pre` / `test:serial` / `test:post` (upstream's `pretest` / `posttest`) in one parallel pool and starts `tsx` leaves as `node --import tsx` (`scripts/run-tests.mjs`). `npm run typecheck` uses native TypeScript 7 (`typescript7` alias); `typescript@6` stays for the compiler API (`scripts/check-i18n.mjs`, coverage verifies), so the bare `tsc` bin may resolve to either. `.npmrc` sets `engine-strict`.
+- App footprint (packaged .app 1.7 GB → 1.0 GB): UI-only and build-only packages moved to `devDependencies` so electron-builder stops shipping them (`@remotion/bundler` + rspack/webpack, `@remotion/player`/`media`/`web-renderer`/`google-fonts`, `pdfjs-dist`, `mammoth`, `react-markdown`, `remark-gfm`, `onnxruntime-web`); `remotion/serve-bundle.mjs` imports the bundler lazily and prebuilds without source maps; `config/electron-builder.config.mjs` excludes the bundled Copilot CLI (~260 MB, PATH install still detected) and the transitive `onnxruntime-web`; `scripts/sync-mediapipe.mjs` drops the nosimd wasm.
+- `whisper-server` (warm ASR, ~700 MB resident) stops after 5 min without a transcription (`desktop/native-asr-worker.ts` `SERVER_IDLE_STOP_MS`). Editor-open RAM 1.17 GB → 0.48 GB once idle.
 
 ## Leftovers (as of 2026-09-23)
 
@@ -51,6 +53,7 @@ Export (Phase 4)
 - Loudness is a simplified BS.1770 (off by a few LUFS); consider ffmpeg loudnorm 2-pass at export.
 
 App / infra
+- Footprint follow-ups: silero VAD ships its own ORT wasm (`public/models/silero-vad/`, 11 MB) while Vite also emits an unused 14 MB copy; two onnxruntime-node versions (1.22 top-level, 1.24.3 under transformers, ~35 MB each); a second Chromium (`chrome-headless-shell`, 192 MB) for Remotion export.
 - Projects created with MCP `create_project` don't appear in the desktop project list (renderer index); the editor can't open them by URL.
 - Data storage: migrate the project store from JSON to SQLite (Settings → Data storage) — later.
 - `npm run desktop:dev` serves the built `dist/`: run `npm run build` after UI changes.

@@ -43,6 +43,9 @@ interface NativeWorkerData {
 }
 
 const SERVER_READY_TIMEOUT_MS = 20_000;
+// The warm server keeps the whole GGML model resident (~700 MB for large-v3-turbo q5_0).
+// Stop it after this long without a transcription; the next one reloads it in a few seconds.
+const SERVER_IDLE_STOP_MS = 5 * 60_000;
 
 interface LoadedEngine {
   readonly modelId: string;
@@ -56,6 +59,7 @@ if (!port) throw new Error('native ASR process requires a parent port');
 let runtime: NativeWorkerData | null = null;
 let loaded: LoadedEngine | null = null;
 let whisperServer: { child: ChildProcess; port: number; ggmlPath: string } | null = null;
+let whisperServerIdleTimer: ReturnType<typeof setTimeout> | null = null;
 const lifecycle = new NativeAsrWorkerLifecycle();
 
 function initialize(value: unknown): void {
@@ -210,7 +214,23 @@ function serverBinaryPath(): string {
   return join(cli.slice(0, Math.max(cli.lastIndexOf('/'), cli.lastIndexOf('\\')) + 1), `whisper-server${suffix}`);
 }
 
+function cancelWhisperServerIdleStop(): void {
+  if (whisperServerIdleTimer) clearTimeout(whisperServerIdleTimer);
+  whisperServerIdleTimer = null;
+}
+
+function scheduleWhisperServerIdleStop(): void {
+  cancelWhisperServerIdleStop();
+  if (!whisperServer) return;
+  whisperServerIdleTimer = setTimeout(() => {
+    whisperServerIdleTimer = null;
+    void stopWhisperServer();
+  }, SERVER_IDLE_STOP_MS);
+  whisperServerIdleTimer.unref();
+}
+
 async function stopWhisperServer(): Promise<void> {
+  cancelWhisperServerIdleStop();
   if (whisperServer) {
     whisperServer.child.kill();
     whisperServer = null;
@@ -255,7 +275,20 @@ async function transcribeViaServer(
   language: string,
   signal?: AbortSignal,
 ): Promise<{ text: string; chunks: DesktopAsrChunk[] }> {
-  const srv = await ensureWhisperServer(ggmlPath);
+  cancelWhisperServerIdleStop();
+  try {
+    return await inferViaServer(await ensureWhisperServer(ggmlPath), wavPath, language, signal);
+  } finally {
+    scheduleWhisperServerIdleStop();
+  }
+}
+
+async function inferViaServer(
+  srv: { port: number },
+  wavPath: string,
+  language: string,
+  signal?: AbortSignal,
+): Promise<{ text: string; chunks: DesktopAsrChunk[] }> {
   const form = new FormData();
   form.append('file', new Blob([await readFile(wavPath)], { type: 'audio/wav' }), 'input.wav');
   form.append('response_format', 'verbose_json');
@@ -360,6 +393,7 @@ async function preload(request: DesktopAsrPreloadRequest): Promise<DesktopModelL
   // cold model-load cost; failure is non-fatal (transcribe falls back to
   // whisper-cli spawn).
   await ensureWhisperServer(engine.ggmlPath).catch(() => undefined);
+  scheduleWhisperServerIdleStop();
   return {
     requestId: request.requestId,
     backend: engine.backend,

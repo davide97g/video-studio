@@ -2,7 +2,6 @@
 // entry once, overlay product assets, and keep <serveUrl>/media/uploads pointed
 // at the live upload directory. render.mjs consumes getServeUrl(); the two
 // exported setters are re-exported from there so import sites are unchanged.
-import { bundle } from '@remotion/bundler';
 import path from 'node:path';
 import { cp, mkdir, rm, symlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +44,8 @@ async function buildServeUrl() {
 
 /** webpack hits the serve bundle + public override (not relink - that's a runtime responsibility).*/
 async function buildBundle(outDir) {
+  // Lazy: packaged builds use the prebuilt bundle and don't ship the bundler (devDependency).
+  const { bundle } = await import('@remotion/bundler');
   const serveUrl = await bundle({
     entryPoint: ENTRY_POINT,
     // Product static at assets/ (same URL paths as before when under public/).
@@ -54,6 +55,8 @@ async function buildBundle(outDir) {
     // bundle's webpack the same trick (asset/source = raw text module).
     webpackOverride: (config) => ({
       ...config,
+      // Packaged prebuild (outDir set): no source maps, they only add size to the app and userData copy.
+      ...(outDir ? { devtool: false } : {}),
       resolve: {
         ...config.resolve,
         extensionAlias: {

@@ -11,12 +11,13 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const WASM_SRC = join(ROOT, 'node_modules', '@mediapipe', 'tasks-vision', 'wasm');
 const PUBLIC_DIR = join(ROOT, 'public', 'mediapipe');
 const WASM_DIR = join(PUBLIC_DIR, 'wasm');
+// SIMD build only: every supported runtime (Electron's Chromium, current browsers) has
+// wasm SIMD, so FilesetResolver never picks the ~11 MB nosimd fallback.
 const WASM_FILES = [
   'vision_wasm_internal.js',
   'vision_wasm_internal.wasm',
-  'vision_wasm_nosimd_internal.js',
-  'vision_wasm_nosimd_internal.wasm',
 ];
+const STALE_WASM_FILES = ['vision_wasm_nosimd_internal.js', 'vision_wasm_nosimd_internal.wasm'];
 const MODELS = [
   {
     file: 'selfie_segmenter.tflite',
@@ -70,5 +71,6 @@ for (const file of WASM_FILES) {
   await copyFile(join(WASM_SRC, file), join(WASM_DIR, file));
   process.stdout.write(`wasm: ${file}\n`);
 }
+for (const file of STALE_WASM_FILES) await rm(join(WASM_DIR, file), { force: true });
 for (const model of MODELS) await syncModel(model);
 process.stdout.write('mediapipe sync complete.\n');
