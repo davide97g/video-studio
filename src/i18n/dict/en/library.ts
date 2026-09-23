@@ -60,7 +60,6 @@ export default {
   '文字特效': 'Text Effects',
   '标题卡片': 'Title Cards',
   '社交媒体': 'Social Media',
-  '竖屏自媒体': 'Vertical / Shorts',
 
   '未分类': 'Uncategorized',
   '还没有收藏的模板。将鼠标移到卡片上点 ★ 收藏。': 'No favorite templates yet. Hover over a card and click ★ to favorite it.',
