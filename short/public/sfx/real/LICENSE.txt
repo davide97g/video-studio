@@ -1,0 +1,12 @@
+All files in this folder: BigSoundBank (https://bigsoundbank.com), recorded by Joseph Sardin.
+License: CC0 1.0 (public domain). Free for commercial use, no attribution required.
+
+marker-indelible.ogg        #0220 Marker (indelible marker)
+pencil-writing-drawing.ogg  #0221 Pencil #1 - pencil drawing and writing on a sheet of paper
+felt-marker-coloring.ogg    #1426 Felt coloring
+pencil-2.mp3                #3233 Pencil #2
+pencil-3.mp3                #3234 Pencil #3
+pencil-4.mp3                #3235 Pencil #4
+pencil-signature-1.mp3      #3236 Pencil, signature #1
+pencil-signature-2.mp3      #3237 Pencil, signature #2
+pencil-signature-3.mp3      #3238 Pencil, signature #3
