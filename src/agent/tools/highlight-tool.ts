@@ -1,9 +1,13 @@
 export { HIGHLIGHT_TOOL_SCHEMAS, HIGHLIGHT_TOOL_NAMES } from './schemas/highlight-tool';
 import type { AgentContext } from '../context';
 import { ASPECT_PRESETS, type AspectPreset, type TimelineItem } from '../../editor/types';
-import { sourceWindowForTimelineRange } from '../../editor/sourceLimit';
 import { hasOperationalTranscript, msToFrame, type TranscriptWord } from '../../transcript/types';
 import { generateAgentText } from '../client';
+import { assembleShortsFromSpans, type Short } from './highlight-assemble';
+import { execExplicitRanges } from './highlight-ranges';
+
+export { assembleShortsFromSpans, type Short, type ShortSpan } from './highlight-assemble';
+export { validateExplicitRanges } from './highlight-ranges';
 
 // find_highlights - smart slicing / convert long to short into slices.
 //
@@ -231,14 +235,6 @@ function pickTranscribedItem(items: TimelineItem[], itemId?: string): TimelineIt
   return scored.reduce((best, cur) => (cur.score > best.score ? cur : best)).it;
 }
 
-export interface Short {
-  timelineId: string;
-  title: string;
-  startFrame: number;
-  endFrame: number;
-  ratio: string;
-}
-
 /**
  * Turn each highlight into a short video sequence: copy the original sequence and relocate it to the target canvas, and cut to the highlight frame interval.
  * To transcribe clips, use deleteWords to keep word frames consistent, and use frame-level cropping for other clips. Return to the completed short video list.
@@ -253,76 +249,26 @@ export function assembleShorts(
   if (!hasOperationalTranscript(item)) return [];
   const words = item.transcript!;
   const fps = ctx.getState().fps;
-  const shorts: Short[] = [];
-  for (const hl of highlights) {
-    const spanStart = item.startFrame + msToFrame(words[hl.startWordIndex].start, fps);
+  const spans = highlights.map((hl) => {
+    const startFrame = item.startFrame + msToFrame(words[hl.startWordIndex].start, fps);
     const rawEnd = item.startFrame + msToFrame(words[hl.endWordIndex].end, fps);
-    const spanEnd = Math.max(rawEnd, spanStart + 1); // at least 1 frame
-    const copyId = ctx.commands.duplicateTimeline(srcTimelineId, {
-      name: hl.title,
-      retarget: { width: preset.width, height: preset.height, fit: 'cover' },
-      activate: false,
-    });
-    ctx.commands.switchTimeline(copyId); // The clip-by-clip command only works on the active sequence → cut to the copy first
-    trimCopyToHighlight(ctx, item.id, words.length, hl, spanStart, spanEnd);
-    shorts.push({ timelineId: copyId, title: hl.title, startFrame: spanStart, endFrame: spanEnd, ratio: preset.label });
-  }
-  return shorts;
+    return { title: hl.title, reason: hl.reason, startFrame, endFrame: Math.max(rawEnd, startFrame + 1) }; // at least 1 frame
+  });
+  return assembleShortsFromSpans(ctx, srcTimelineId, spans, preset, {
+    transcribedId: item.id,
+    wordRange: (index) => highlights[index],
+    wordCount: words.length,
+  });
 }
 
-/** On the current active copy, cut out all content except [spanStart,spanEnd) and translate the interval to 0.*/
-function trimCopyToHighlight(
-  ctx: AgentContext,
-  transcribedId: string,
-  wordCount: number,
-  hl: Highlight,
-  spanStart: number,
-  spanEnd: number,
-): void {
-  const snapshot = [...ctx.getState().items]; // Snapshot first: subsequent editing does not change the absolute frame bits of other clips
-
-  // 1) Transcribe clip: delete words other than highlights ("delete text = delete video", word ↔ frame consistency is guaranteed by this mechanism),
-  //    The reserved words are played in order, and then the whole pan is moved to frame 0 so that the short video starts from the highlight.
-  // Fork: a video clip plays its media window, so it is trimmed like any other
-  // media clip in step 2 (srcInFrame advances to the highlight); word marks
-  // would have left it showing the source from frame 0.
-  const transcribedIsVideo = snapshot.find((it) => it.id === transcribedId)?.kind === 'video';
-  if (!transcribedIsVideo) {
-    const outside: number[] = [];
-    for (let i = 0; i < wordCount; i++) if (i < hl.startWordIndex || i > hl.endWordIndex) outside.push(i);
-    if (outside.length) ctx.commands.deleteWords(transcribedId, outside);
-    ctx.commands.moveItem(transcribedId, { startFrame: 0 });
-  }
-
-  // 2) The rest of the clips: intersect with [spanStart,spanEnd) - delete without overlap, crop and translate with -spanStart.
-  for (const it of snapshot) {
-    if (it.id === transcribedId && !transcribedIsVideo) continue;
-    const itemEnd = it.startFrame + it.durationInFrames;
-    const oStart = Math.max(it.startFrame, spanStart);
-    const oEnd = Math.min(itemEnd, spanEnd);
-    if (oEnd <= oStart) {
-      ctx.commands.removeItem(it.id);
-      continue;
-    }
-    const leftTrim = oStart - it.startFrame;
-    // Active media (video/audio) left clipping needs to be advanced srcInFrame simultaneously; MG/text is passive, and the timeline animation follows the starting point.
-    // ponytail: MG will lose the opening animation if its head is cropped, so short video scenes are acceptable.
-    ctx.commands.setItemTiming(it.id, {
-      startFrame: oStart - spanStart,
-      durationInFrames: oEnd - oStart,
-      srcInFrame: it.src
-        ? sourceWindowForTimelineRange(
-            it.kind === 'audio' && hasOperationalTranscript(it) ? { ...it, playbackRate: 1 } : it,
-            leftTrim,
-            oEnd - oStart,
-          ).startFrame
-        : undefined,
-    });
-  }
-}
 
 export async function execHighlightTool(name: string, args: Args, ctx: AgentContext): Promise<unknown> {
   if (name !== 'find_highlights') return { error: `unknown tool ${name}` };
+
+  const ratio = typeof args.ratio === 'string' ? args.ratio : '9:16';
+  const preset = ASPECT_PRESETS.find((p) => p.label === ratio);
+  if (!preset) return { error: `unknown ratio ${ratio}(可选 ${ASPECT_PRESETS.map((p) => p.label).join('/')})` };
+  if (args.ranges !== undefined) return execExplicitRanges(args, ctx, preset);
 
   const doc = ctx.getDoc();
   const originalActiveId = doc.activeTimelineId;
@@ -336,9 +282,6 @@ export async function execHighlightTool(name: string, args: Args, ctx: AgentCont
     return { error: '当前时间线没有已转写的视频/音频片段;请先用 transcribe_track 转写,再智能切片。' };
   }
 
-  const ratio = typeof args.ratio === 'string' ? args.ratio : '9:16';
-  const preset = ASPECT_PRESETS.find((p) => p.label === ratio);
-  if (!preset) return { error: `unknown ratio ${ratio}(可选 ${ASPECT_PRESETS.map((p) => p.label).join('/')})` };
   const count = Number.isInteger(args.count) && (args.count as number) > 0 ? (args.count as number) : 3;
   // Duration bounds only when caller opts in (default leaves short LLM picks intact).
   const hasMin = Number.isFinite(Number(args.minSeconds));

@@ -4,11 +4,12 @@ import components from './components';
 import captions from './captions';
 import media from './media';
 import settings from './settings';
+import shorts from './shorts';
 import timeline from './timeline';
 import topbar from './topbar';
 import transcript from './transcript';
 
 export const IT: Record<string, string> = Object.assign(
   {},
-  captions, components, media, settings, timeline, topbar, transcript,
+  captions, components, media, settings, shorts, timeline, topbar, transcript,
 );

@@ -87,6 +87,9 @@ function TimelineMoreControl(props: {
         <button disabled={!props.trackingEnabled} onClick={(event) => runMenuAction(event, () => props.onTracking(restoreFocus), false)}>
           <Icon name="tracking" size={15} />{t('运动跟踪')}
         </button>
+        <button onClick={(event) => runMenuAction(event, () => invokeAction('open-shorts-wizard', undefined, 'menu'), false)}>
+          <Icon name="scissors" size={15} />{t('从长视频剪短视频 / Reel')}
+        </button>
         <div className="cc-track-create-separator" />
         <button className={props.placeMode === 'insert' ? 'selected' : ''} onClick={(event) => runMenuAction(event, () => props.onPlaceMode('insert'))}>
           <Icon name="insert" size={15} />{t('插入落轨')}

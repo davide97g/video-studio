@@ -8,7 +8,7 @@ import type { TimelineState } from '../../editor/types';
 import type { TranscriptWord } from '../../transcript/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
-import { execHighlightTool, validateHighlights, setHighlightSelector } from './highlight-tool';
+import { execHighlightTool, validateHighlights, validateExplicitRanges, setHighlightSelector } from './highlight-tool';
 
 // fps 30 → msToFrame(ms)=round(ms/1000*30):0→0,500→15,1000→30,1400→42,1700→51,2000→60,2600→78,3000→90,3500→105
 const words: TranscriptWord[] = [
@@ -114,6 +114,79 @@ const bareCtx: AgentContext = { commands: bare.commands, getState: bare.getState
 const err = await execHighlightTool('find_highlights', { count: 3 }, bareCtx) as { error?: string };
 assert.ok(err.error && /转写/.test(err.error), '无转写返回清晰错误');
 assert.strictEqual(bare.getDoc().timelines.length, 1, '错误路径不新建任何序列');
+
+
+// ── 5) Fork: explicit ranges on a rough-cut timeline (two windowed pieces of one source) ──
+// Piece a plays source 0–60 at timeline 0; piece b plays source 120–210 at timeline 60.
+// Word timeline starts: a 0/15/30/45, b 60/78/96/120; ends: a 15/30/45/60, b 78/96/120/150.
+const cutWords: TranscriptWord[] = [
+  { text: 'uno', start: 0, end: 500 }, { text: 'due', start: 500, end: 1000 },
+  { text: 'tre', start: 1000, end: 1500 }, { text: 'quattro', start: 1500, end: 2000 },
+  { text: 'cinque', start: 4000, end: 4600 }, { text: 'sei', start: 4600, end: 5200 },
+  { text: 'sette', start: 5200, end: 6000 }, { text: 'otto', start: 6000, end: 7000 },
+];
+const roughState: TimelineState = {
+  fps: 30, width: 1920, height: 1080, selectedId: null,
+  items: [
+    { id: 'a', track: 'V1', startFrame: 0, durationInFrames: 60, srcInFrame: 0, name: 'talk', kind: 'video', src: '/talk.mp4', transcript: cutWords },
+    { id: 'b', track: 'V1', startFrame: 60, durationInFrames: 90, srcInFrame: 120, name: 'talk', kind: 'video', src: '/talk.mp4', transcript: cutWords },
+    { id: 'card', track: 'V2', startFrame: 40, durationInFrames: 30, name: 'Chapter card', kind: 'motion-graphic', code: '' },
+  ],
+  markers: [
+    { id: 'm-in', scope: 'project', fromFrame: 60, durationFrames: 0, note: 'dentro', color: 'yellow' },
+    { id: 'm-out', scope: 'project', fromFrame: 130, durationFrames: 0, note: 'fuori', color: 'yellow' },
+  ],
+};
+const rough = makeDraft(docFromTimeline(roughState));
+const roughCtx: AgentContext = { commands: rough.commands, getState: rough.getState, getDoc: rough.getDoc, getCreativeMode: () => null, templates: [], audio: [] };
+const roughActive = rough.getDoc().activeTimelineId;
+setHighlightSelector(async () => { throw new Error('explicit ranges must not call the LLM'); });
+
+const explicit = await execHighlightTool('find_highlights', {
+  ratio: '9:16',
+  ranges: [
+    { startSeconds: 1.6, endSeconds: 3.3, title: 'Il punto', reason: 'hook' }, // 48→45, 99→96 after snapping
+    { startFrame: 0, endFrame: 150, title: 'Tutto', }, // overlaps the first one: allowed
+  ],
+}, roughCtx) as {
+  ok: boolean; selector: string; shorts: { timelineId: string; title: string; startFrame: number; endFrame: number; reason?: string; warnings?: string[] }[];
+};
+assert.strictEqual(explicit.ok, true, 'explicit ranges succeed');
+assert.strictEqual(explicit.selector, 'explicit');
+assert.deepStrictEqual(explicit.shorts.map((s) => [s.title, s.startFrame, s.endFrame]), [['Il punto', 45, 96], ['Tutto', 0, 150]], 'edges snap to word boundaries; overlaps kept');
+assert.strictEqual(explicit.shorts[0].reason, 'hook');
+assert.ok(explicit.shorts[0].warnings?.some((w) => w.includes('Chapter card')), 'cut chapter card is reported');
+assert.strictEqual(explicit.shorts[1].warnings, undefined, 'a card fully inside the range is not reported');
+const roughDoc = rough.getDoc();
+assert.strictEqual(roughDoc.activeTimelineId, roughActive, 'view returns to the source timeline');
+assert.strictEqual(roughDoc.timelines.length, 3);
+const point = roughDoc.timelines.find((t) => t.id === explicit.shorts[0].timelineId)!;
+assert.deepStrictEqual([point.width, point.height, point.fit], [1080, 1920, 'cover']);
+const pa = point.items.find((it) => it.id === 'a')!;
+const pb = point.items.find((it) => it.id === 'b')!;
+assert.deepStrictEqual([pa.startFrame, pa.durationInFrames, pa.srcInFrame], [0, 15, 45], 'first piece keeps its tail');
+assert.deepStrictEqual([pb.startFrame, pb.durationInFrames, pb.srcInFrame], [15, 36, 120], 'second piece keeps its head, still at source 120');
+const card = point.items.find((it) => it.id === 'card')!;
+assert.deepStrictEqual([card.startFrame, card.durationInFrames], [0, 25], 'card trimmed into the span');
+assert.deepStrictEqual(point.markers?.map((m) => [m.id, m.fromFrame]), [['m-in', 15]], 'markers inside shift, outside go');
+const source = roughDoc.timelines.find((t) => t.id === roughActive)!;
+assert.strictEqual(source.items.length, 3, 'source timeline untouched');
+assert.strictEqual(source.markers?.length, 2, 'source markers untouched');
+
+// Bad ranges fail loudly and create nothing.
+for (const [ranges, pattern] of [
+  [[{ startSeconds: 1, endSeconds: 9, title: 'x' }], /outside the timeline/],
+  [[{ startSeconds: 3, endSeconds: 2, title: 'x' }], /after start/],
+  [[{ startSeconds: 1, endSeconds: 1.5, title: 'x' }], /outside 1–180s/],
+  [[{ title: 'x' }], /required/],
+  [[], /non-empty/],
+] as const) {
+  const bad = await execHighlightTool('find_highlights', { ranges }, roughCtx) as { error?: string };
+  assert.ok(bad.error && pattern.test(bad.error), `rejects ${JSON.stringify(ranges)}: ${bad.error}`);
+}
+assert.strictEqual(rough.getDoc().timelines.length, 3, 'rejected ranges create no timeline');
+assert.strictEqual(rough.getDoc().activeTimelineId, roughActive, 'rejected ranges restore the view');
+assert.throws(() => validateExplicitRanges(new Array(11).fill({ startSeconds: 0, endSeconds: 2, title: 'x' }), { fps: 30, durationInFrames: 150 }), /at most 10/);
 
 setHighlightSelector(null); // 还原真 LLM 路径
 console.log('highlight-tool.check: ok');

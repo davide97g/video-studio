@@ -12,6 +12,21 @@ interface CreativeSkillMetadata {
 
 export const CREATIVE_SKILL_METADATA: CreativeSkillMetadata[] = [
   {
+    // Fork: guided Shorts / Reels workflow (src/shorts, "Crea short/reel" dialog).
+    id: '11111111-1240-4000-8000-000000000016',
+    slug: 'yt-shorts',
+    name: 'YouTube Shorts / Reels',
+    nameZh: '长视频剪竖屏短视频',
+    summary: '按简报（格式、数量、时长、风格、字幕、效果）从一条长视频剪出多条 9:16 短视频，每条一个新时间线。',
+    scenarios: [
+      'yt-shorts',
+      'shorts',
+      'reels',
+      'vertical-clips',
+      'clip-verticali'
+    ]
+  },
+  {
     id: '11111111-1240-4000-8000-000000000015',
     slug: 'livestream-to-clips',
     name: 'Livestream to Clips',

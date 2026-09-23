@@ -19,6 +19,8 @@ interface EditorActionDeps {
   openDesign: () => void;
   openHistory: () => void;
   openShortcuts: () => void;
+  /** Fork: "Crea short/reel" dialog. */
+  openShorts: () => void;
   toggleLayout: () => void;
   focusAgent: () => void;
   selectAll: () => void;
@@ -150,6 +152,7 @@ function viewActions(deps: EditorActionDeps): ActionBindings {
     'open-export': () => deps.openExport(),
     'open-design': () => deps.openDesign(),
     'open-history': () => deps.openHistory(),
+    'open-shorts-wizard': () => deps.openShorts(),
     'toggle-layout': () => deps.toggleLayout(),
     'ask-ai': () => deps.focusAgent(),
   };

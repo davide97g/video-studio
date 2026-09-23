@@ -19,6 +19,9 @@ const DRAFT_EDIT_TOOL_NAMES = new Set([
   'manage_markers', 'apply_caption_avoidance', 'place_graphics_in_safe_zone', 'auto_reframe',
   'manage_design_style',
   'import_timeline',
+  // Fork: only duplicates and trims timelines of the draft (yt-shorts skill). With
+  // explicit ranges it is deterministic; without them its LLM pick runs in the editor.
+  'find_highlights',
   // Local-path media import lands assets in the session's pool; the file copy
   // itself is a library write, reviewed in offline-tool-authorization.ts.
   'import_asset', 'import_assets', 'import_folder',

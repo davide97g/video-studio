@@ -14,6 +14,7 @@ import { preloadAgentRuntime, type DisplayMessage } from '../../agent/agent-sess
 import type { AgentController } from '../../agent/useAgent';
 import { useExternalAgentBridge, type ExternalProposalController } from '../../agent/useExternalAgentBridge';
 import { getAgentModelSnapshot, isAgentModelReady } from '../../agent/model-selection';
+import { AUTO_SENT_SEED_NONCES, shouldAutoSendSeed } from './chatSeed';
 import { refPromptToken, onSelectionRef, setSelectionRefMode } from '../../agent/selection-refs';
 import { setAgentAutoApply } from '../../agent/approval-mode';
 import type { AgentSettings } from '../../agent/settings/agentSettings';
@@ -62,7 +63,8 @@ export interface ChatPanelProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
   onPreviewState: (state: TimelineState | null) => void;
-  seed?: { text: string; nonce: number; references?: RefItem[] } | null;
+  /** autoSend (fork): send right away instead of filling the composer — the shorts dialog. */
+  seed?: { text: string; nonce: number; references?: RefItem[]; autoSend?: boolean } | null;
   creativeMode: string | null;
   onCreativeModeChange: (id: string | null) => void;
   onImportMedia: ChatMediaImporter;
@@ -207,13 +209,21 @@ function useComposerProject(composer: ChatComposerController, projectId: string)
 
 function useComposerSeed(
   composer: ChatComposerController,
+  agent: AgentController,
   seed: ChatPanelProps['seed'],
   collapsed: boolean,
 ): void {
   useEffect(() => {
     if (!seed) return;
+    if (seed.autoSend && AUTO_SENT_SEED_NONCES.has(seed.nonce)) return;
     composer.invalidateAttachmentDraft();
     composer.setPasteError(null);
+    if (shouldAutoSendSeed(seed, agent.running, isAgentModelReady(getAgentModelSnapshot()))) {
+      AUTO_SENT_SEED_NONCES.add(seed.nonce);
+      composer.setMode('agent');
+      void agent.send(seed.text, { askOnly: false, references: seed.references ?? [] });
+      return;
+    }
     composer.setInput(seed.text);
     composer.commitSelectedRefs(seed.references ?? []);
     if (!collapsed) composer.taRef.current?.focus();
@@ -405,7 +415,7 @@ export function useChatPanelController(props: ChatPanelProps): ChatPanelControll
   const externalProposal = useExternalAgentBridge(props.ctx, props.projectId);
   const scroll = useChatScrollController();
   useComposerProject(composer, props.projectId);
-  useComposerSeed(composer, props.seed, props.collapsed);
+  useComposerSeed(composer, agent, props.seed, props.collapsed);
   useChatAutoScroll(scroll, agent.messages, agent.running, agent.proposal);
   usePanelEffects(props, agent, composer);
   const actions = useChatActions(props, t, agent, composer);

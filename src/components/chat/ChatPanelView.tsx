@@ -11,6 +11,7 @@ import { ProposalCard } from './ProposalCard';
 import { ToolGroupRow } from './ToolGroupRow';
 import { groupMessages } from './message-groups';
 import { EMPTY_PROJECT_STARTERS, QUICK_ACTIONS } from './chatPanelPresets';
+import { invokeAction } from '../../shortcuts/actionRegistry';
 import type { DisplayMessage } from '../../agent/agent-session';
 import { readStoredServerRun } from '../../agent/serverRunSessionStorage';
 import type { ChatPanelController } from './chatPanelController';
@@ -78,6 +79,7 @@ function ChatOnboarding({ controller }: { controller: ChatPanelController }) {
     <div className="cc-chat-starter-list">
       {EMPTY_PROJECT_STARTERS.map((starter) => (
         <button type="button" key={starter.label} onClick={() => {
+          if (starter.action && invokeAction(starter.action, undefined, 'menu')) return;
           composer.setInput(t(starter.prompt));
           requestAnimationFrame(() => composer.taRef.current?.focus());
         }}>

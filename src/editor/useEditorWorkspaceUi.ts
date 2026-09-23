@@ -33,6 +33,8 @@ export interface EditorChatSeed {
   text: string;
   nonce: number;
   references?: AgentReference[];
+  /** Fork: start the agent run immediately (shorts dialog) instead of filling the composer. */
+  autoSend?: boolean;
 }
 
 export interface EditorWorkspaceDialogs {
@@ -46,6 +48,9 @@ export interface EditorWorkspaceDialogs {
   setShowShortcuts: Dispatch<SetStateAction<boolean>>;
   showSettings: boolean;
   setShowSettings: Dispatch<SetStateAction<boolean>>;
+  /** Fork: "Crea short/reel" dialog. */
+  showShorts: boolean;
+  setShowShorts: Dispatch<SetStateAction<boolean>>;
   /** Settings vendor key to open on the next settings dialog mount (e.g. 'local/music/packs'). */
   settingsRoute: string | undefined;
   setSettingsRoute: Dispatch<SetStateAction<string | undefined>>;
@@ -68,6 +73,7 @@ export function useEditorWorkspaceDialogs({
   const [showDesign, setShowDesign] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showVersions, setShowVersions] = useState(false);
+  const [showShorts, setShowShorts] = useState(false);
 
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [settingsRoute, setSettingsRoute] = useState<string | undefined>(undefined);
@@ -89,6 +95,8 @@ export function useEditorWorkspaceDialogs({
     setShowVersions,
     showShortcuts,
     setShowShortcuts,
+    showShorts,
+    setShowShorts,
     shortcutApiRef,
     getPlayhead,
   };
@@ -144,6 +152,7 @@ interface EditorWorkspaceExportActionsInput {
   setShowDesign: Dispatch<SetStateAction<boolean>>;
   setShowVersions: Dispatch<SetStateAction<boolean>>;
   setShowShortcuts: Dispatch<SetStateAction<boolean>>;
+  setShowShorts: Dispatch<SetStateAction<boolean>>;
   setChatCollapsed: Dispatch<SetStateAction<boolean>>;
   selectAllTimelineContent: () => void;
 }
@@ -217,6 +226,7 @@ export function useEditorWorkspaceExportActions(
     openDesign: () => input.setShowDesign(true),
     openHistory: () => input.setShowVersions(true),
     openShortcuts: () => input.setShowShortcuts(true),
+    openShorts: () => input.setShowShorts(true),
     toggleLayout: () => input.setChatCollapsed((value) => !value),
     focusAgent: () => {
       input.setChatCollapsed(false);

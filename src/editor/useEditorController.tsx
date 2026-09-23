@@ -9,6 +9,7 @@ import { useEditorMediaIngest } from '../media/useEditorMediaIngest';
 import { resumeOpenGenerationJobs } from '../persist/jobRegistryStore';
 import type { ProjectMeta } from '../persist/projectStoreCoordinators';
 import { showAppToast } from '../ui/appToast';
+import { briefToAgentMessage, YT_SHORTS_SKILL_ID } from '../shorts/brief';
 import { flexCropInsetPatch } from './flexCrop';
 import { isBackgroundFillEligible } from './backgroundFill';
 import type { EditorWorkspaceViewProps } from './EditorWorkspaceView';
@@ -85,6 +86,7 @@ function useEditorUiStage(props: EditorProps, base: BaseStage, environment: Envi
     commands, docRef: agent.docRef, fps: state.fps, projectId: props.project.id, t,
     shortcutApiRef: dialogs.shortcutApiRef, setShowDesign: dialogs.setShowDesign,
     setShowVersions: dialogs.setShowVersions, setShowShortcuts: dialogs.setShowShortcuts,
+    setShowShorts: dialogs.setShowShorts,
     setChatCollapsed: panels.setChatCollapsed, selectAllTimelineContent: selection.selectAllTimelineContent,
   });
   return { dialogs, persistence, panels, ingest, exportActions };
@@ -105,6 +107,7 @@ function buildEditorWorkspaceViewProps(
   const { activeSlipPreview, captionSelection, captionSelections, captionTracks, reviewRequest, selectCaption, selectMarqueeCaptions, selectedCaption, selectedIds, selectedItem, selectedItems, selectedSlipPlan, selectedTransition, getSequenceOptions, setActiveSlipPreview, setReviewRequest, setTimelineHoverPreviewFrame, timelineHoverPreviewFrame, trackOptions, usedAssetIds } = selection;
   const { historyGesture, stateRef, applyInspectorSelection, docRef, offlineSrcs, offlineAssetIds, markOffline: markMediaOffline, creativeMode, changeCreativeMode, playerRef, selectedPreviewStatuses, handleSelectedPreviewStatus, allTemplates, agentCtx, previewState, setPreviewState } = environment.agent;
   const { autoGradeBusy, autoGradeSession, autoGradeTargets, cancelAutoGrade, analyzeSelectedColor, applyAutoGrade, autoGradePreviewState, selectedAutoGrade } = environment.autoGrade;
+  const { showShorts, setShowShorts } = ui.dialogs;
   const { chatSeed, setChatSeed, showDesign, setShowDesign, showVersions, setShowVersions, showShortcuts, setShowShortcuts, showSettings, setShowSettings, settingsRoute, setSettingsRoute, shortcutApiRef, getPlayhead } = ui.dialogs;
   const { handleHome } = ui.persistence;
   const { chatCollapsed, setChatCollapsed, panelLayout, inspectorCollapsed, setInspectorCollapsed, addTemplate } = ui.panels;
@@ -118,6 +121,7 @@ function buildEditorWorkspaceViewProps(
     designStylePanel: showDesign ? { style: doc.designStyle, onApply: commands.setDesignStyle, onClose: () => setShowDesign(false) } : null,
     versionHistory: showVersions ? { projectId: project.id, currentDoc: doc, onRestore: (d) => { commands.applyDoc(d); setShowVersions(false); }, onClose: () => setShowVersions(false) } : null,
     shortcutsDialog: showShortcuts ? { onClose: () => setShowShortcuts(false) } : null,
+    shortsWizard: showShorts ? { doc, onClose: () => setShowShorts(false), onOpenSettings: () => { setShowShorts(false); setShowSettings(true); }, onStart: (brief) => { setShowShorts(false); changeCreativeMode(YT_SHORTS_SKILL_ID); setChatCollapsed(false); setChatSeed({ text: briefToAgentMessage(brief, t), nonce: Date.now(), autoSend: true }); } } : null,
     settingsDialog: showSettings ? { onClose: () => { setShowSettings(false); setSettingsRoute(undefined); }, initialVendor: settingsRoute } : null,
     chatPanel: { ctx: agentCtx, projectId: project.id, collapsed: chatCollapsed, onToggleCollapse: () => setChatCollapsed((v) => !v), onPreviewState: setPreviewState, seed: chatSeed, creativeMode, onCreativeModeChange: changeCreativeMode, onImportMedia: importToPool, onOpenSettings: (route?: string) => { setSettingsRoute(route); setShowSettings(true); } },
     chatCollapsed,
