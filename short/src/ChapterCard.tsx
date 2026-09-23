@@ -30,6 +30,13 @@ export const chapterCardSchema = z.object({
   seed: z.number(),
   // Pen-on-paper scratch synced to the writing.
   sound: z.boolean(),
+  // Dark only: where the words sit and how big they are.
+  layout: z.enum(["left", "bottom", "right", "center"]),
+  size: z.number(),
+  // Dark only: title word index that gets a hand-drawn underline (-1 for none).
+  mark: z.number(),
+  // Dark only: the one extra color, used by the underline.
+  accent: z.string(),
 });
 
 export type ChapterCardProps = z.infer<typeof chapterCardSchema>;
@@ -48,14 +55,20 @@ const DARK_WORD_START = 12;
 const DARK_WORD_GAP = 9;
 
 const paperTitleEnd = (title: string) => PAPER_TITLE_START + [...title].length * PER_LETTER;
-const darkSubStart = (title: string) =>
-  DARK_WORD_START + title.split(/\s+/).filter(Boolean).length * DARK_WORD_GAP + 6;
+const darkWordCount = (title: string) => title.split(/\s+/).filter(Boolean).length;
+// The underline goes in once the last word has landed.
+const DARK_MARK_FRAMES = 14;
+const darkMarkStart = (title: string) => DARK_WORD_START + (darkWordCount(title) - 1) * DARK_WORD_GAP + 8;
+const darkSubStart = (title: string, mark: number) =>
+  mark >= 0
+    ? darkMarkStart(title) + DARK_MARK_FRAMES + 4
+    : DARK_WORD_START + darkWordCount(title) * DARK_WORD_GAP + 6;
 
 // Title length drives the card length; short titles keep the default hold.
-export const chapterDuration = ({ variant, title }: ChapterCardProps) =>
+export const chapterDuration = ({ variant, title, mark }: ChapterCardProps) =>
   variant === "paper"
     ? Math.max(120, paperTitleEnd(title) + 30 + 45)
-    : Math.max(105, darkSubStart(title) + 55);
+    : Math.max(105, darkSubStart(title, mark) + 55);
 
 // Real CC0 marker recordings, cut by scripts/cut-real-sfx.py.
 const STROKES = Array.from({ length: 11 }, (_, i) => `sfx/stroke-${i + 1}.wav`);
@@ -85,7 +98,7 @@ const series = (
     frames,
   }));
 
-const penCues = ({ variant, chapter, title, subtitle, seed }: ChapterCardProps): Cue[] => {
+const penCues = ({ variant, chapter, title, subtitle, seed, mark }: ChapterCardProps): Cue[] => {
   if (variant === "paper") {
     const titleEnd = paperTitleEnd(title);
     // One stroke per letter, silent on spaces like a pen lift.
@@ -111,9 +124,10 @@ const penCues = ({ variant, chapter, title, subtitle, seed }: ChapterCardProps):
   }
   const words = title.split(/\s+/).filter(Boolean);
   return [
-    ...series(DABS, 2, 3, 2, 5, `c${seed}`, 0.4),
+    ...series(DABS, 2, chapter ? 3 : 0, 2, 5, `c${seed}`, 0.4),
     ...series(STROKES, DARK_WORD_START, words.length, DARK_WORD_GAP, DARK_WORD_GAP + 2, `w${seed}`, 0.95),
-    ...series(DABS, darkSubStart(title), 4, 2, 5, `s${seed}`, 0.4),
+    ...(mark >= 0 ? [{ from: darkMarkStart(title), src: "sfx/line.wav", volume: 0.8, rate: 1, frames: 18 }] : []),
+    ...series(DABS, darkSubStart(title, mark), subtitle ? 4 : 0, 2, 5, `s${seed}`, 0.4),
   ];
 };
 
@@ -227,16 +241,22 @@ const MarkerTitle: React.FC<{ text: string; start: number; seed: number; fontSiz
 };
 
 // Hand-drawn wobbly underline that draws on.
-const Scribble: React.FC<{ start: number; seed: number; color: string }> = ({ start, seed, color }) => {
+const Scribble: React.FC<{ start: number; seed: number; color: string; width?: number | string; style?: React.CSSProperties }> = ({
+  start,
+  seed,
+  color,
+  width = 800,
+  style,
+}) => {
   const frame = useCurrentFrame();
   const pts = Array.from({ length: 9 }, (_, i) => {
     const x = 20 + i * 95;
     const y = 30 + (random(`u${seed}-${i}`) - 0.5) * 34;
     return `${i === 0 ? "M" : "L"}${x},${y}`;
   }).join(" ");
-  const draw = interpolate(frame, [start, start + 14], [1, 0], { ...clamp, easing: easeOut });
+  const draw = interpolate(frame, [start, start + DARK_MARK_FRAMES], [1, 0], { ...clamp, easing: easeOut });
   return (
-    <svg width={800} height={60} viewBox="0 0 800 60">
+    <svg width={width} height={60} viewBox="0 0 800 60" preserveAspectRatio="none" style={style}>
       <path
         d={pts}
         fill="none"
@@ -244,6 +264,7 @@ const Scribble: React.FC<{ start: number; seed: number; color: string }> = ({ st
         strokeWidth={9}
         strokeLinecap="round"
         strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
         pathLength={1}
         strokeDasharray={1}
         strokeDashoffset={draw}
@@ -319,12 +340,54 @@ const Paper: React.FC<ChapterCardProps> = ({ chapter, title, subtitle, seed }) =
   );
 };
 
+// Where the text block sits in the frame, plus a slight tilt for the hand-placed feel.
+const DARK_LAYOUTS = {
+  left: { padding: "140px 180px", justify: "center", align: "flex-start", tilt: 0 },
+  bottom: { padding: "140px 170px 150px", justify: "flex-end", align: "flex-start", tilt: -2 },
+  right: { padding: "130px 150px", justify: "flex-start", align: "flex-end", tilt: 1.5 },
+  center: { padding: "140px 160px", justify: "center", align: "center", tilt: 0 },
+} as const;
+
 // Small handwritten words popping one at a time in dark negative space.
-const Dark: React.FC<ChapterCardProps> = ({ chapter, title, subtitle, footage, seed }) => {
+const Dark: React.FC<ChapterCardProps> = ({ chapter, title, subtitle, footage, seed, layout, size, mark, accent }) => {
   const frame = useCurrentFrame();
   const words = title.split(/\s+/).filter(Boolean);
   const gap = DARK_WORD_GAP;
-  const subStart = darkSubStart(title);
+  const subStart = darkSubStart(title, mark);
+  const L = DARK_LAYOUTS[layout];
+  // "label: the rest" splits into a small lead line and the big words.
+  const leadCount = words.findIndex((w) => w.endsWith(":")) + 1;
+  const mainCount = words.length - leadCount;
+
+  const word = (w: string, i: number, fontSize: number, color: string, jitter: number) => (
+    <span
+      key={i}
+      style={{
+        position: "relative",
+        display: "inline-block",
+        fontFamily: handFont,
+        fontSize,
+        lineHeight: 1,
+        color,
+        textShadow: "0 0 18px rgba(255,200,120,0.35)",
+        // Hard pop on, no fade: reads as a hand cut.
+        opacity: frame >= DARK_WORD_START + i * gap ? 1 : 0,
+        translate: `0px ${(random(`d${seed}-${i}`) - 0.3) * jitter}px`,
+        rotate: `${(random(`dr${seed}-${i}`) - 0.5) * 6}deg`,
+      }}
+    >
+      {w}
+      {i === mark ? (
+        <Scribble
+          start={darkMarkStart(title)}
+          seed={seed}
+          color={accent}
+          width="112%"
+          style={{ position: "absolute", left: "-6%", bottom: -fontSize * 0.28 }}
+        />
+      ) : null}
+    </span>
+  );
 
   return (
     <AbsoluteFill style={{ background: "#0c0806" }}>
@@ -333,52 +396,59 @@ const Dark: React.FC<ChapterCardProps> = ({ chapter, title, subtitle, footage, s
           <Video src={staticFile(footage)} muted objectFit="cover" style={{ width: "100%", height: "100%" }} />
         </AbsoluteFill>
       ) : null}
-      <AbsoluteFill style={{ padding: "140px 180px", flexDirection: "column", justifyContent: "center", gap: 36 }}>
-        <div
-          style={{
-            fontFamily: handFont,
-            fontSize: 48,
-            color: "#c9b48f",
-            opacity: interpolate(frame, [2, 8], [0, 0.85], clamp),
-          }}
-        >
-          {chapter}
-        </div>
+      <AbsoluteFill
+        style={{
+          padding: L.padding,
+          flexDirection: "column",
+          justifyContent: L.justify,
+          alignItems: L.align,
+          textAlign: layout === "right" ? "right" : layout === "center" ? "center" : "left",
+          gap: 36,
+          rotate: `${L.tilt}deg`,
+        }}
+      >
+        {chapter ? (
+          <div
+            style={{
+              fontFamily: handFont,
+              fontSize: 48,
+              color: "#c9b48f",
+              opacity: interpolate(frame, [2, 8], [0, 0.85], clamp),
+            }}
+          >
+            {chapter}
+          </div>
+        ) : null}
+        {leadCount > 0 ? (
+          <div style={{ display: "flex", flexWrap: "wrap", columnGap: size * 0.25, justifyContent: L.align }}>
+            {words.slice(0, leadCount).map((w, i) => word(w, i, Math.round(size * 0.42), "#c9b48f", 12))}
+          </div>
+        ) : null}
         {/* Words stagger along a loose diagonal, like "we're … all … ears". */}
-        <div style={{ display: "flex", flexWrap: "wrap", columnGap: 90, rowGap: 30, alignItems: "baseline" }}>
-          {words.map((w, i) => {
-            const t0 = DARK_WORD_START + i * gap;
-            const on = frame >= t0;
-            return (
-              <span
-                key={i}
-                style={{
-                  fontFamily: handFont,
-                  fontSize: 150,
-                  lineHeight: 1,
-                  color: "#f1e2b8",
-                  textShadow: "0 0 18px rgba(255,200,120,0.35)",
-                  // Hard pop on, no fade: reads as a hand cut.
-                  opacity: on ? 1 : 0,
-                  translate: `0px ${(random(`d${seed}-${i}`) - 0.3) * 90}px`,
-                  rotate: `${(random(`dr${seed}-${i}`) - 0.5) * 6}deg`,
-                }}
-              >
-                {w}
-              </span>
-            );
-          })}
-        </div>
         <div
           style={{
-            fontFamily: handFont,
-            fontSize: 56,
-            color: "#a8977a",
-            opacity: frame >= subStart ? 0.9 : 0,
+            display: "flex",
+            flexWrap: "wrap",
+            columnGap: size * 0.6,
+            rowGap: mainCount > 4 ? 70 : 30,
+            alignItems: "baseline",
+            justifyContent: L.align,
           }}
         >
-          {subtitle}
+          {words.slice(leadCount).map((w, j) => word(w, leadCount + j, size, "#f1e2b8", mainCount > 4 ? 40 : 90))}
         </div>
+        {subtitle ? (
+          <div
+            style={{
+              fontFamily: handFont,
+              fontSize: 56,
+              color: "#a8977a",
+              opacity: frame >= subStart ? 0.9 : 0,
+            }}
+          >
+            {subtitle}
+          </div>
+        ) : null}
       </AbsoluteFill>
     </AbsoluteFill>
   );
