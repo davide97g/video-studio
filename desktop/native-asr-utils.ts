@@ -54,60 +54,71 @@ function continuesWord(raw: string, piece: string, previous: WordChunk | undefin
   return WORD_CHAR.test(piece[0] ?? '') && WORD_CHAR.test(last);
 }
 
+/** Merge pieces (ms offsets) into words. Segments can break mid-word ("v" +
+ * "ederlo"), so merging runs across them; the leading space still decides. */
+function piecesToWords(pieces: readonly { raw: string; start: number; end: number }[]): DesktopAsrChunk[] {
+  const chunks: WordChunk[] = [];
+  let previous: WordChunk | undefined;
+  // A "." or "," glued to a number is only kept when a digit follows ("4.8").
+  let pendingSeparator: string | null = null;
+  for (const { raw, start, end } of pieces) {
+    const piece = raw.trim();
+    if (!piece) continue;
+    const glued = !/^\s/.test(raw);
+    if (pendingSeparator && !(glued && /^\p{N}/u.test(piece))) pendingSeparator = null;
+    if (/^[.,]$/.test(piece) && glued && previous && /\p{N}$/u.test(previous.text)) {
+      pendingSeparator = piece;
+      continue;
+    }
+    // Elisions ("l'" + "idea") keep the apostrophe inside the word.
+    if (/^['’]$/.test(piece) && previous && glued) {
+      previous.text += piece;
+      previous.end = end;
+      continue;
+    }
+    if (/[<>,_.!?。，、！？；：""''《》\s]+$/.test(piece)) continue;
+    if (piece.startsWith('[') || piece.endsWith(']')) continue;
+    if (previous && continuesWord(raw, piece, previous)) {
+      previous.text += (pendingSeparator ?? '') + piece;
+      previous.end = end;
+      pendingSeparator = null;
+      continue;
+    }
+    previous = { text: piece, start, end };
+    chunks.push(previous);
+  }
+  return chunks;
+}
+
 /** Project whisper.cpp token output into the desktop ASR chunk contract. */
 export function whisperTokensToChunks(
   transcription: readonly WhisperJsonSegment[] | undefined,
 ): { text: string; chunks: DesktopAsrChunk[] } {
-  const chunks: DesktopAsrChunk[] = [];
+  const pieces: { raw: string; start: number; end: number }[] = [];
   let text = '';
   for (const segment of transcription ?? []) {
     const segmentText = (segment.text ?? '').trim();
     if (segmentText) text = text ? `${text}\n${segmentText}` : segmentText;
-    // Words never span segments: the first piece of a segment starts a word.
-    let previous: WordChunk | undefined;
     for (const token of segment.tokens ?? []) {
-      const raw = token.text ?? '';
-      const tokenText = raw.trim();
       const offsets = token.offsets;
-      if (!tokenText || !offsets
-        || typeof offsets.from !== 'number' || typeof offsets.to !== 'number') continue;
-      // Elisions ("l'" + "idea") keep the apostrophe inside the word.
-      if (/^['’]$/.test(tokenText) && previous && !/^\s/.test(raw)) {
-        previous.text += tokenText;
-        previous.end = Math.round(offsets.to);
-        continue;
+      if (offsets && typeof offsets.from === 'number' && typeof offsets.to === 'number') {
+        pieces.push({ raw: token.text ?? '', start: Math.round(offsets.from), end: Math.round(offsets.to) });
       }
-      if (/[<>,_.!?。，、！？；：""''《》\s]+$/.test(tokenText)) continue;
-      if (tokenText.startsWith('[') || tokenText.endsWith(']')) continue;
-      if (previous && continuesWord(raw, tokenText, previous)) {
-        previous.text += tokenText;
-        previous.end = Math.round(offsets.to);
-        continue;
-      }
-      previous = {
-        text: tokenText,
-        start: Math.round(offsets.from),
-        end: Math.round(offsets.to),
-      };
-      chunks.push(previous);
     }
   }
-  return { text, chunks };
+  return { text, chunks: piecesToWords(pieces) };
 }
 
-/** Project whisper.cpp server verbose_json words into the chunk contract. */
+/** Project whisper.cpp server verbose_json words (seconds) into the chunk
+ * contract. The server reports BPE pieces here too, so they are merged. */
 export function whisperWordsToChunks(
   words: readonly { word?: string; start?: number; end?: number }[] | undefined,
 ): DesktopAsrChunk[] {
-  const chunks: DesktopAsrChunk[] = [];
-  for (const word of words ?? []) {
-    const text = (word.word ?? '').trim();
-    if (!text || typeof word.start !== 'number' || typeof word.end !== 'number') continue;
-    if (/[<>,_.!?。，、！？；：""''《》\s]+$/.test(text)) continue;
-    if (text.startsWith('[') || text.endsWith(']')) continue;
-    chunks.push({ text, start: Math.round(word.start * 1000), end: Math.round(word.end * 1000) });
-  }
-  return chunks;
+  return piecesToWords((words ?? []).flatMap((word) => (
+    typeof word.start === 'number' && typeof word.end === 'number'
+      ? [{ raw: word.word ?? '', start: Math.round(word.start * 1000), end: Math.round(word.end * 1000) }]
+      : []
+  )));
 }
 
 export async function writeWav(samples: Float32Array, path: string): Promise<void> {

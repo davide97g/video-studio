@@ -124,4 +124,41 @@ assert.deepEqual(
 );
 assert.equal(whisperWordsToChunks(undefined).length, 0, 'missing words yield no chunks');
 
+// The server reports BPE pieces as "words" too; they merge the same way.
+assert.deepEqual(
+  whisperWordsToChunks([
+    { word: ' ve', start: 0, end: 0.1 },
+    { word: 'lo', start: 0.1, end: 0.2 },
+    { word: 'ci', start: 0.2, end: 0.4 },
+    { word: ' rag', start: 0.5, end: 0.6 },
+    { word: 'azzi', start: 0.6, end: 0.9 },
+  ] as never),
+  [
+    { text: 'veloci', start: 0, end: 400 },
+    { text: 'ragazzi', start: 500, end: 900 },
+  ],
+  'server BPE pieces merge into words',
+);
+
+// Segments can break mid-word, and decimals keep their separator.
+assert.deepEqual(
+  whisperTokensToChunks([
+    { text: 'andiamo a v', tokens: [
+      { text: ' a', offsets: { from: 0, to: 100 } },
+      { text: ' v', offsets: { from: 100, to: 200 } },
+    ] },
+    { text: 'ederlo opus 4.8.', tokens: [
+      { text: 'ederlo', offsets: { from: 200, to: 500 } },
+      { text: ' opus', offsets: { from: 500, to: 700 } },
+      { text: ' 4', offsets: { from: 700, to: 750 } },
+      { text: '.', offsets: { from: 750, to: 760 } },
+      { text: '8', offsets: { from: 760, to: 800 } },
+      { text: '.', offsets: { from: 800, to: 820 } },
+      { text: ' ok', offsets: { from: 900, to: 1000 } },
+    ] },
+  ] as never).chunks.map((chunk) => chunk.text),
+  ['a', 'vederlo', 'opus', '4.8', 'ok'],
+  'words merge across segments; a separator is kept only between digits',
+);
+
 console.log('native-asr-worker.verify: whisper server words projection OK');
