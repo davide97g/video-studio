@@ -39,6 +39,21 @@ export function whisperLanguage(language: string | undefined): string {
   return value.slice(0, 3);
 }
 
+// whisper.cpp tokens are BPE pieces; the word boundary is the leading space.
+// A piece without one ("azzi" after " rag") continues the previous word for
+// space-delimited scripts. CJK pieces stay one chunk each, as before.
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const WORD_CHAR = /[\p{L}\p{N}'’]/u;
+
+type WordChunk = { text: string; start: number; end: number };
+
+function continuesWord(raw: string, piece: string, previous: WordChunk | undefined): boolean {
+  if (!previous || /^\s/.test(raw)) return false;
+  const last = previous.text.slice(-1);
+  if (CJK.test(piece) || CJK.test(last)) return false;
+  return WORD_CHAR.test(piece[0] ?? '') && WORD_CHAR.test(last);
+}
+
 /** Project whisper.cpp token output into the desktop ASR chunk contract. */
 export function whisperTokensToChunks(
   transcription: readonly WhisperJsonSegment[] | undefined,
@@ -48,18 +63,33 @@ export function whisperTokensToChunks(
   for (const segment of transcription ?? []) {
     const segmentText = (segment.text ?? '').trim();
     if (segmentText) text = text ? `${text}\n${segmentText}` : segmentText;
+    // Words never span segments: the first piece of a segment starts a word.
+    let previous: WordChunk | undefined;
     for (const token of segment.tokens ?? []) {
-      const tokenText = (token.text ?? '').trim();
+      const raw = token.text ?? '';
+      const tokenText = raw.trim();
       const offsets = token.offsets;
       if (!tokenText || !offsets
         || typeof offsets.from !== 'number' || typeof offsets.to !== 'number') continue;
+      // Elisions ("l'" + "idea") keep the apostrophe inside the word.
+      if (/^['’]$/.test(tokenText) && previous && !/^\s/.test(raw)) {
+        previous.text += tokenText;
+        previous.end = Math.round(offsets.to);
+        continue;
+      }
       if (/[<>,_.!?。，、！？；：""''《》\s]+$/.test(tokenText)) continue;
       if (tokenText.startsWith('[') || tokenText.endsWith(']')) continue;
-      chunks.push({
+      if (previous && continuesWord(raw, tokenText, previous)) {
+        previous.text += tokenText;
+        previous.end = Math.round(offsets.to);
+        continue;
+      }
+      previous = {
         text: tokenText,
         start: Math.round(offsets.from),
         end: Math.round(offsets.to),
-      });
+      };
+      chunks.push(previous);
     }
   }
   return { text, chunks };

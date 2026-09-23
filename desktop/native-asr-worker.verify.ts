@@ -58,6 +58,46 @@ assert.deepEqual(
   'millisecond offsets are preserved',
 );
 
+// BPE pieces without a leading space continue the previous word (Italian
+// "rag"+"azzi"), elisions keep their apostrophe, CJK pieces stay separate.
+{
+  const merged = whisperTokensToChunks([
+    {
+      text: 'Ragazzi, l\'idea è 40 per cento.',
+      tokens: [
+        { text: ' Rag', offsets: { from: 0, to: 100 } },
+        { text: 'azzi', offsets: { from: 100, to: 300 } },
+        { text: ',', offsets: { from: 300, to: 320 } },
+        { text: ' l', offsets: { from: 400, to: 450 } },
+        { text: "'", offsets: { from: 450, to: 470 } },
+        { text: 'idea', offsets: { from: 470, to: 700 } },
+        { text: ' è', offsets: { from: 700, to: 800 } },
+        { text: ' 4', offsets: { from: 800, to: 850 } },
+        { text: '0', offsets: { from: 850, to: 900 } },
+        { text: ' per', offsets: { from: 900, to: 1000 } },
+        { text: ' c', offsets: { from: 1000, to: 1050 } },
+        { text: 'ento', offsets: { from: 1050, to: 1300 } },
+        { text: '.', offsets: { from: 1300, to: 1320 } },
+      ],
+    },
+    {
+      text: '你好世界',
+      tokens: [
+        { text: '你', offsets: { from: 2000, to: 2100 } },
+        { text: '好', offsets: { from: 2100, to: 2200 } },
+        { text: '世界', offsets: { from: 2200, to: 2400 } },
+      ],
+    },
+  ] as never);
+  assert.deepEqual(
+    merged.chunks.map((chunk) => chunk.text),
+    ['Ragazzi', "l'idea", 'è', '40', 'per', 'cento', '你', '好', '世界'],
+    'sub-word pieces are merged into words',
+  );
+  assert.deepEqual(merged.chunks[0], { text: 'Ragazzi', start: 0, end: 300 }, 'merged word spans its pieces');
+  assert.deepEqual(merged.chunks[1], { text: "l'idea", start: 400, end: 700 });
+}
+
 // Special tokens (BOS/EOS/silence) and empty entries are skipped.
 const noisy = whisperTokensToChunks([
   { text: '', tokens: [{ text: '[BOS]', offsets: { from: 0, to: 1 } }] },
