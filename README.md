@@ -13,7 +13,14 @@ The sections below come from the upstream README and still describe the shared a
 
 ### Run from source
 
-Requires Node.js 24.x and npm. The supported Node.js range is enforced by `package.json`, and `.nvmrc` selects the matching major version for Node version managers.
+Requires Node.js 24.x and npm. `.npmrc` sets `engine-strict`, so `npm install` refuses any other Node version; run `nvm use` first (`.nvmrc` pins 24).
+
+`npm install` rolls back the whole tree when one postinstall fails. The usual culprit is the
+`ffmpeg-static` binary download on a flaky network. Download
+`https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-arm64.gz` into
+`<dir>/b6.1.1/`, serve `<dir>` locally (`npx http-server <dir> -p 8765`), and install with
+`FFMPEG_BINARIES_URL=http://127.0.0.1:8765 npm install`. If Electron's postinstall did not run,
+finish it with `node node_modules/electron/install.js`.
 
 ```bash
 cd video-studio
@@ -217,10 +224,12 @@ server-only credentials, and checks that do not spend generation credits.
 ## Development and Verification
 
 ```bash
-# Type checking and production build
+# Type checking (native TypeScript 7) and production build
+npm run typecheck
 npm run build
 
-# Core regression checks
+# Core regression checks: every leaf of test:pre, test:serial and test:post in
+# one parallel pool (TEST_CONCURRENCY, default 4)
 npm test
 
 # Static analysis
@@ -231,7 +240,7 @@ npm run lint
 After changing the agent, timeline, preview, or export paths, run at least:
 
 ```bash
-npx tsc -b --force
+npm run typecheck -- --force
 npm test
 npm run build
 ```

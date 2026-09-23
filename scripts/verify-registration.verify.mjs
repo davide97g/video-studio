@@ -4,7 +4,7 @@
 // reported it because the suite only ever ran what `test:serial` listed.
 //
 // This asserts every tracked *.verify.* file is reachable from an npm script.
-// npm test runs scripts/run-tests.mjs, which splits `test:serial` on `&&`, so
+// npm test runs scripts/run-tests.mjs over `test:pre`, `test:serial` and `test:post`, so
 // "registered" means "named somewhere in package.json scripts".
 // node scripts/verify-registration.verify.mjs
 import assert from 'node:assert/strict';

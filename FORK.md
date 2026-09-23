@@ -29,6 +29,7 @@ Keep this list current so upstream fixes can be cherry-picked by hand.
 - Claude Code skill `.claude/skills/yt-rough-cut` (Italian rough cut workflow).
 - Removed upstream features not used here: phone-to-desktop QR upload (`qrcode`, `heic-to`), Chinese and Russian UI locales (Chinese strings stay as dictionary keys and last-resort fallback; server messages default to English), nine Chinese display fonts (Noto Sans SC stays as the offline caption default), the `deyi-card` caption style, the koubo-scenes template pack, JianYing/CapCut draft export (`export_jianying_draft`, `occ export`), README_ZH, the upstream CHANGELOG, issue templates and Windows-only CI.
 - Search tokenizer: `Intl.Segmenter` replaces `jieba-wasm` (`server/storage/search-tokenizer.ts`).
+- Dev tooling: `npm test` runs the leaves of `test:pre` / `test:serial` / `test:post` (upstream's `pretest` / `posttest`) in one parallel pool and starts `tsx` leaves as `node --import tsx` (`scripts/run-tests.mjs`). `npm run typecheck` uses native TypeScript 7 (`typescript7` alias); `typescript@6` stays for the compiler API (`scripts/check-i18n.mjs`, coverage verifies), so the bare `tsc` bin may resolve to either. `.npmrc` sets `engine-strict`.
 
 ## Leftovers (as of 2026-09-23)
 
