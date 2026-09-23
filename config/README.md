@@ -31,7 +31,7 @@ Notes:
 | `.nvmrc` | Node version-manager convention (root lookup) |
 | `.mcp.json` | MCP clients (Claude Code etc.) discover it at the repo root; README documents this path |
 | `index.html` | Vite entry convention (project root) |
-| `README.md` / `README_ZH.md` / `CHANGELOG.md` / `LICENSE` | GitHub landing page, release notes, and license conventions |
+| `README.md` / `FORK.md` / `LICENSE` | Landing page, fork notes, and license |
 | `.gitignore` | Git root-level convention |
 | `assets/` | README/product static assets (the website and release tooling may reference these paths) |
 
@@ -53,7 +53,7 @@ README files and on the website.
 | `scripts/` | Dev profile launcher, test runners, binary sync, i18n check |
 | `skills/` | Agent skills distributed to external MCP agents |
 | `public/` | Runtime user media (uploads, on-device models); never shipped in `dist/` |
-| `.github/` | CI workflows and issue templates |
+| `.github/` | CI workflows |
 
 ## Planned architecture (TS UI + plugin system, C++ backend)
 

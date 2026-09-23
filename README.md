@@ -1,266 +1,22 @@
-<p align="center">
-  <img src="public/openchatcut-icon.png" width="96" alt="OpenChatCut" />
-</p>
+# video-studio
 
-<h1 align="center">OpenChatCut</h1>
+Local YouTube editor for talking-head and screen-recording videos (Italian, 16:9 and Shorts),
+driven from Claude Code over MCP. It is a hard fork of
+[OpenChatCut](https://github.com/0xsline/OpenChatCut) (AGPL-3.0); fork decisions, local changes
+versus upstream, and open leftovers are in [`FORK.md`](FORK.md).
 
-<p align="center">
-  <a href="README_ZH.md">简体中文</a> · <strong>English</strong>
-</p>
-
-<p align="center">
-  <strong>Open-source ChatCut alternative · agent-native · local-first AI video editor</strong>
-</p>
-
-<p align="center">
-  Let Codex, Claude Code, and the built-in agent read, edit, and export real video projects that remain fully editable.
-  Website: <a href="https://openchatcut.com">openchatcut.com</a>
-</p>
-
-<p align="center">
-  <a href="#what-is-openchatcut">Introduction</a> ·
-  <a href="#product-tour">Product Tour</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#using-openchatcut-with-codex--claude-code">Agent / MCP</a> ·
-  <a href="#community">Community</a> ·
-  <a href="#sponsors">Sponsors</a> ·
-  <a href="#changelog">Changelog</a> ·
-  <a href="#star-growth">Star Growth</a> ·
-  <a href="#contributing">Contributing</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/0xsline/OpenChatCut"><img alt="GitHub Repository" src="https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github" /></a>
-  <a href="https://discord.gg/bSGUAeWYkh"><img alt="Discord Community" src="https://img.shields.io/badge/Discord-Join_Community-5865F2?style=flat&logo=discord&logoColor=white" /></a>
-  <img alt="Status" src="https://img.shields.io/badge/status-active_development-FF8A3D?style=flat" />
-  <img alt="Local First" src="https://img.shields.io/badge/data-local_first-111827?style=flat" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat&logo=typescript&logoColor=white" />
-  <img alt="React" src="https://img.shields.io/badge/React-19-149ECA?style=flat&logo=react&logoColor=white" />
-  <img alt="Remotion" src="https://img.shields.io/badge/Remotion-4-0B84F3?style=flat" />
-  <img alt="Electron" src="https://img.shields.io/badge/Electron-43-47848F?style=flat&logo=electron&logoColor=white" />
-  <img alt="MCP" src="https://img.shields.io/badge/MCP-Agent_native-7C3AED?style=flat" />
-  <a href="https://atomgit.com/Oxsline/openchatcut"><img alt="AtomGit G-Star" src="https://img.shields.io/badge/AtomGit-G--Star-DA203E?logo=gitcode&logoColor=white" /></a>
-</p>
-
-<p align="center">
-  <a href="https://linux.do" alt="LINUX DO"><img src="https://shorturl.at/ggSqS" /></a>
-</p>
-
-<p align="center">
-  <a href="https://www.producthunt.com/products/openchatcut?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-openchatcut" target="_blank" rel="noopener noreferrer"><img alt="OpenChatCut - Open-source AI agent video editor with a real timeline | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1201995&amp;theme=light&amp;t=1784645557617" /></a>
-</p>
-
-<p align="center">
-  <img src="assets/readme-pic/01-editor-overview.png" alt="OpenChatCut editor overview with the agent workspace, media pool, preview, and multitrack timeline" />
-</p>
-
-<p align="center">
-  <sub>From a single instruction to a real timeline: agents, media, previews, motion graphics, transitions, effects, and multitrack audio all work together in one project.</sub>
-</p>
-
----
-## Sponsors
-
-<p align="center">
-  <a href="https://ofox.ai/?utm_source=github&utm_medium=sponsorship&utm_content=openchatcut"><img src="assets/readme-pic/ofox-logo.svg" width="300" alt="OfoxAI" /></a>
-</p>
-
-**OfoxAI: Text, image, and video AI in one platform**
-
-OfoxAI is a unified API platform for text, image, and video AI, with video models from the Seedance, MiniMax (Hailuo), and Wan families. Choose models for AI applications, agents, creative ideation, image generation, and video assets through one platform.
-[Explore OfoxAI models and APIs →](https://ofox.ai/?utm_source=github&utm_medium=sponsorship&utm_content=openchatcut)
-
-<br />
-
-If OpenChatCut helps you, you can support its continued development on Ko-fi or Afdian.
-
-<p align="center">
-  <a href="https://ko-fi.com/Y5N2241IP5">
-    <img alt="Support me on Ko-fi" src="https://img.shields.io/badge/Support_me_on-Ko--fi-72a4f2?logo=kofi&amp;logoColor=white" />
-  </a>
-  <a href="https://www.ifdian.net/a/sline?utm_source=copylink&amp;utm_medium=link">
-    <img alt="Support OpenChatCut on Afdian" src="https://img.shields.io/badge/Support_on-Afdian-946CE6" />
-  </a>
-</p>
-
----
-
-## What is OpenChatCut?
-
-OpenChatCut is an **open-source ChatCut alternative**: a video editor that brings **conversational agents** and **professional timeline editing** into the same workspace. It is independent open source (AGPL), not affiliated with the commercial ChatCut product.
-
-**OpenChatCut = local video projects + multitrack timeline + AI agents + MCP + production-ready exports.**
-
-It does not merely generate a video that can no longer be changed. Every edit is written to real tracks, clips, transitions, captions, effects, and media inside the project. You can continue editing manually, undo or redo changes, save versions, or hand the project to another agent.
-
-OpenChatCut is built for creators and developers who want AI to participate in the actual editing workflow without giving up professional control, rather than starting over from an empty chat box or an immutable generated result.
-
-- Website: [https://openchatcut.com](https://openchatcut.com)
-- Open-source ChatCut alternative guide: [https://openchatcut.com/blog/open-source-chatcut-alternative](https://openchatcut.com/blog/open-source-chatcut-alternative)
-- ChatCut vs OpenChatCut: [https://openchatcut.com/blog/chatcut-vs-openchatcut](https://openchatcut.com/blog/chatcut-vs-openchatcut)
-
-- 🤖 **Agent-native**: the built-in agent and external MCP agents share the same editing tools.
-- 🎞️ **Real timeline**: multiple video and audio tracks, transitions, effects, LUTs, zooms, and keyframes.
-- 📝 **Transcript-driven editing**: word-level transcription, text-based cuts, pause handling, speakers, and linked captions.
-- ✨ **Generation and media**: images, video, speech, music, sound effects, and online media search.
-- 🧩 **Motion Graphics and WebGL**: editable motion templates, custom shaders, visual effects, and transitions.
-- 👁️ **Visual geometry**: in-browser person segmentation and face-safe zones — captions avoid the speaker automatically, reframe follows the subject, and overlay graphics land in empty space.
-- 📦 **Production-ready exports**: MP4, audio, captions, FCPXML, and complete project data.
-- 🖥️ **Local-first**: projects and media stay on your machine by default, while API keys remain server-side.
-
-## Community
-
-Join the OpenChatCut community to discuss workflows, share feedback, and follow development:
-
-- [Join Discord](https://discord.gg/bSGUAeWYkh)
-- Scan the QR code below with WeChat.
-
-<p align="center">
-  <br />
-  <img src="assets/readme-pic/wechat-community.jpg" width="220" alt="OpenChatCut WeChat community QR code" />
-</p>
-
----
-
-## Product Tour
-
-The following screenshots show real OpenChatCut projects and editor states, not static mockups.
-
-<table>
-  <tr>
-    <td width="50%" valign="top" align="center">
-      <img src="assets/readme-pic/02-project-dashboard.png" alt="OpenChatCut local project dashboard" /><br />
-      <sub><b>Local project management</b> — Create, import, duplicate, export, and continue editing multiple real projects.</sub>
-    </td>
-    <td width="50%" valign="top" align="center">
-      <img src="assets/readme-pic/03-agent-transitions.png" alt="An agent generating music and editing transitions on a multitrack timeline" /><br />
-      <sub><b>Complete agent-driven editing</b> — Generate music, invoke tools, and write transitions, captions, and multitrack media directly to the timeline.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top" align="center">
-      <img src="assets/readme-pic/04-motion-graphics.png" alt="Agent tool execution history and the Motion Graphics library" /><br />
-      <sub><b>Motion Graphics and agents</b> — Browse motion templates or let an agent generate and assemble editable MG clips.</sub>
-    </td>
-    <td width="50%" valign="top" align="center">
-      <img src="assets/readme-pic/05-effects.png" alt="OpenChatCut WebGL visual effects library" /><br />
-      <sub><b>WebGL visual effects</b> — Apply pixelation, duotone, fisheye, kaleidoscope, softening, light leaks, and more directly to clips.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top" align="center">
-      <img src="assets/readme-pic/06-zoom.png" alt="OpenChatCut camera movement and zoom effects library" /><br />
-      <sub><b>Camera movement and zoom</b> — Push, pull, slow zoom, fast zoom, and eased camera effects work directly with the timeline.</sub>
-    </td>
-    <td width="50%" valign="top" align="center">
-      <img src="assets/readme-pic/07-lut.png" alt="Comparing LUT color styles in OpenChatCut using a Tokyo Tower reference image" /><br />
-      <sub><b>LUTs and color styles</b> — Compare camera transforms and film looks in real time against a consistent reference frame.</sub>
-    </td>
-  </tr>
-</table>
-
----
-
-## Why OpenChatCut?
-
-Traditional editors excel at precise control. One-shot AI video generators excel at producing results quickly. OpenChatCut connects both approaches through one continuously editable project:
-
-| Capability | Traditional timeline editor | One-shot AI video generation | **OpenChatCut** |
-|---|:---:|:---:|:---:|
-| Track- and clip-level precision | ✅ | ❌ | **✅** |
-| Modify a project with natural language | ❌ | ✅ | **✅** |
-| Inspectable and undoable changes | ✅ | Usually unavailable | **✅** |
-| Linked transcript and visuals | Partial | ❌ | **✅** |
-| Direct control from Codex / Claude Code | ❌ | ❌ | **✅ MCP** |
-| Built-in and external agent collaboration | ❌ | ❌ | **✅ Shared tools** |
-| Local projects and BYOK | Product-dependent | Usually cloud-based | **✅** |
-
-The core editing loop:
-
-```text
-Describe the goal → Agent reads the project → Produces verifiable edits → Writes to the timeline
-                  → Preview / adjust / undo → Captions and mixing → Export
-```
-
----
-
-## Core Capabilities
-
-| Area | Implemented capabilities |
-|---|---|
-| Timeline | Multitrack editing, move, trim, split, ripple edits, snapping, keyframes, markers, undo, and redo |
-| Visuals | WebGL effects, LUTs, chroma key, zoom, transitions, and custom shaders |
-| Audio | Multiple audio tracks, sound effects, background music, voice-over recording, loudness, auto-ducking, and vocal isolation |
-| Transcript | Transcription jobs, word-level editing, pause compression, search, speakers, and clip views |
-| Captions | Automatic captions, named styles, translation, timeline overlays, and SRT export |
-| Motion Graphics | Built-in templates, a secure sandbox, custom templates, and video rendering |
-| AI generation | Image, video, speech, music, and sound-effect jobs with progress tracking |
-| Media | Uploads, folders, online image/video/audio search, and Firecrawl visual-media fallback |
-| Export | MP4, audio, captions, FCPXML, project import/export, export history, hardware-aware H.264 acceleration, and resource-aware export queueing |
-| Agent | Built-in conversational agent, skills, proposal-based edits, and external Streamable HTTP MCP |
-
----
-
-## Community Resources
-
-The [OpenChatCut resource library](https://openchatcut.com/resources) is a shared catalog for reusable MG animations, sound effects, transitions, visual effects, zooms, and LUTs.
-
-<p align="center">
-  <a href="https://openchatcut.com/resources">
-    <img src="assets/readme-pic/08-community-resources.en.png" alt="OpenChatCut community resource library" />
-  </a>
-</p>
-
-### Discover and install
-
-- Hover visual cards to watch the complete result, or play audio resources before downloading.
-- Copy a resource's install URL into OpenChatCut's Extension Center, or download its original package.
-- Browse the website catalog inside the editor and manage installed extensions locally.
-
-### Contribute a resource
-
-1. Open [Contribute a resource](https://openchatcut.com/resources/submit) and choose its category.
-2. Upload the resource and the category-specific preview inputs; the site renders the published preview.
-3. Add the creator and license information, then submit it for review and publication.
-
-Installable visual resources use the editor's `openchatcut-plugin@1` format and runtime validation. Official OpenChatCut resources use the MIT license; community contributors select a license during submission, and each published card identifies its creator and license.
-
----
-
-## Use Cases
-
-- **Talking-head and interview editing**: transcribe audio or video, remove mistakes, pauses, and repetition through text, then generate captions automatically.
-- **Fast multiformat assembly**: import video, images, and audio, then let an agent create the rough cut, transitions, soundtrack, and pacing.
-- **Short-form and social content**: reframe the canvas and generate titles, captions, voice-over, music, and visual packaging.
-- **Motion Graphics**: use built-in templates or ask an agent to create editable motion-graphics clips.
-- **Developer automation**: use MCP to let Codex, Claude Code, or another compatible client inspect and modify a real project.
-
-## Workflow
-
-1. Create a project and import local media.
-2. Edit manually on the timeline or describe the result you want.
-3. The agent reads project context and invokes editing tools.
-4. Review the proposal and preview the result, then apply, adjust, or undo it.
-5. Finish captions, audio, effects, and color.
-6. Export video, audio, captions, FCPXML, or the complete project.
+The sections below come from the upstream README and still describe the shared architecture.
 
 ---
 
 ## Quick Start
-
-### Desktop installers
-
-Download the latest macOS, Windows, and Linux builds from [GitHub Releases](https://github.com/0xsline/OpenChatCut/releases/latest). The release currently includes DMG installers for Apple Silicon and Intel Macs, an x64 Windows installer, and an x64 Linux AppImage.
-
-These are early builds. The macOS packages are not yet signed or notarized, so the operating system may require manual approval on first launch.
 
 ### Run from source
 
 Requires Node.js 24.x and npm. The supported Node.js range is enforced by `package.json`, and `.nvmrc` selects the matching major version for Node version managers.
 
 ```bash
-git clone https://github.com/0xsline/OpenChatCut.git
-cd OpenChatCut
+cd video-studio
 npm install
 cp .env.example .env.local
 npm run dev
@@ -304,14 +60,6 @@ npm run desktop:dev
 ```
 
 The desktop app uses an Electron shell with the same embedded services. The web development build and desktop build share project, agent, generation, and export logic.
-
----
-
-## Project Status
-
-OpenChatCut is under active development. The editor, project format, and agent tools will continue to evolve. Prebuilt macOS, Windows, and Linux installers are published on [GitHub Releases](https://github.com/0xsline/OpenChatCut/releases); running from source remains the most transparent option for development and troubleshooting.
-
-The core timeline, local projects, built-in media, and manual editing do not depend on cloud services. Connected features such as AI models, online media, generation, and transcription are enabled only after you configure the corresponding services.
 
 ---
 
@@ -385,50 +133,6 @@ approve it in OpenChatCut before reporting that the edit was applied.
 ```
 
 External agents invoke the same internal editing tools and `EditorCore` commands as the editor itself. There are no separate project formats that can drift apart, and the live timeline is not changed while an external draft is being prepared.
-
-### Qoder
-
-Qoder is one-click too: the guide's **Connect** button writes the endpoint and
-bearer token into Qoder's own settings file, keeping any unrelated settings and
-MCP servers already there.
-
-```text
-~/.qoder/settings.json        (international build)
-~/.qoder-cn/settings.json     (China build — written as well when installed)
-```
-
-```json
-{
-  "mcpServers": {
-    "openchatcut": {
-      "type": "http",
-      "url": "http://localhost:5199/api/external-mcp/mcp",
-      "headers": { "Authorization": "Bearer <token>" }
-    }
-  }
-}
-```
-
-Restart Qoder afterwards to load the server.
-
-### Qwen Work (千问办公)
-
-千问办公 keeps custom MCP servers inside its own connector store rather than a
-config file, so OpenChatCut cannot write this one for you. In the guide, use
-**Copy config** on the 千问办公 card, then in 千问办公 open
-连接器 → 自定义 MCP → 添加, paste the JSON, and save:
-
-```json
-{
-  "mcpServers": {
-    "openchatcut": {
-      "type": "streamable-http",
-      "url": "http://localhost:5199/api/external-mcp/mcp",
-      "headers": { "Authorization": "Bearer <token>" }
-    }
-  }
-}
-```
 
 ### Protecting MCP access
 
@@ -550,39 +254,9 @@ This list covers the project's major technical foundations. It does not replace 
 
 ---
 
-## Changelog
-
-See the bilingual [`CHANGELOG.md`](CHANGELOG.md) for notable changes, or browse all published packages on [GitHub Releases](https://github.com/0xsline/OpenChatCut/releases).
-
----
-
-## Star Growth
-
-<p align="center">
-  <a href="https://www.star-history.com/?type=date&repos=0xsline%2FOpenChatCut">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=0xsline/OpenChatCut&type=date&theme=dark&legend=top-left&sealed_token=KKfeYtGGCjyG1QN9_Ev6Tvyyrcp5LW6bzOT8ZKED1EE0qNRqM3KrThzzbXWdcP6K-sr3vKbmoFZYDviSMtf8SI5UqAPYQf9v8qXCpM04S2C4LQTAKPbexT66SI3Q8pcHJJoMT7VCZnGp93LqIXZchAyYfTMmKy_y_LFOJ-_ruEq8GP1kVESXshaFzJfC" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=0xsline/OpenChatCut&type=date&legend=top-left&sealed_token=KKfeYtGGCjyG1QN9_Ev6Tvyyrcp5LW6bzOT8ZKED1EE0qNRqM3KrThzzbXWdcP6K-sr3vKbmoFZYDviSMtf8SI5UqAPYQf9v8qXCpM04S2C4LQTAKPbexT66SI3Q8pcHJJoMT7VCZnGp93LqIXZchAyYfTMmKy_y_LFOJ-_ruEq8GP1kVESXshaFzJfC" />
-      <img alt="OpenChatCut Star History Chart" src="https://api.star-history.com/chart?repos=0xsline/OpenChatCut&type=date&legend=top-left&sealed_token=KKfeYtGGCjyG1QN9_Ev6Tvyyrcp5LW6bzOT8ZKED1EE0qNRqM3KrThzzbXWdcP6K-sr3vKbmoFZYDviSMtf8SI5UqAPYQf9v8qXCpM04S2C4LQTAKPbexT66SI3Q8pcHJJoMT7VCZnGp93LqIXZchAyYfTMmKy_y_LFOJ-_ruEq8GP1kVESXshaFzJfC" />
-    </picture>
-  </a>
-</p>
-
----
-
 ## License
 
 OpenChatCut is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE).
 Third-party components and assets remain subject to their respective licenses.
 
 ---
-
-
-## Contributing
-
-1. Create a branch from `main`.
-2. Add an executable check for non-trivial logic.
-3. Run `npm test`, `npm run lint`, and `npm run build` before committing.
-4. Open a Pull Request and include screenshots or acceptance evidence for UI or video-behavior changes.
-
-Use [GitHub Issues](https://github.com/0xsline/OpenChatCut/issues) for bug reports and feature requests.
