@@ -18,6 +18,7 @@
     "verify:agent-local-media": "tsx desktop/agent-local-media.verify.ts && tsx desktop/agent-path-import.verify.ts && tsx desktop/agent-path-import.e2e.verify.ts && tsx src/agent/tools/agent-path-import-tools.verify.ts",
     "sync:mediapipe": "node scripts/sync-mediapipe.mjs",
     "sync:whisper-cli": "node scripts/sync-whisper-cli.mjs",
+    "icon:build": "node scripts/build-icon.mjs",
     "generate:server-tool-catalog": "tsx server/agent-runs/generate-tool-catalog.mts",
     "verify:server-tool-catalog": "tsx server/agent-runs/generate-tool-catalog.mts --check",
     "predev": "npm run sync:mediapipe && npm run sync:whisper-cli && npm run verify:server-tool-catalog",

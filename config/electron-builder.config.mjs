@@ -122,7 +122,7 @@ export default {
   mac: {
     target: ['dmg', 'zip'],
     category: 'public.app-category.video',
-    icon: 'assets/branding/openchatcut-icon.icns',
+    icon: 'assets/branding/video-studio-icon.icns',
     entitlements: 'desktop/entitlements.mac.plist',
     entitlementsInherit: 'desktop/entitlements.mac.plist',
     // Hardened runtime is required for Developer ID distribution. Ad-hoc local
@@ -135,7 +135,7 @@ export default {
   },
   win: {
     target: ['nsis'],
-    icon: 'public/openchatcut-icon.png',
+    icon: 'public/video-studio-icon.png',
   },
   nsis: {
     oneClick: false,
@@ -143,7 +143,7 @@ export default {
   },
   linux: {
     target: ['AppImage'],
-    icon: 'public/openchatcut-icon.png',
+    icon: 'public/video-studio-icon.png',
     category: 'AudioVideo',
     // Keep the executable name stable for release/linux-unpacked/openchatcut and CI smoke tests.
     executableName: 'openchatcut',

@@ -15,7 +15,7 @@
 | `plugins/` | `/plugins/` | 内置插件索引/示例 |
 | `templates/` | `/templates/` | MG / 口播模板 JSON（源码编译期 import） |
 | `vendor-icons/` | `/vendor-icons/` | 设置页使用的厂商 SVG（源码编译期 import） |
-| `favicon.svg` / `icons.svg` | `/` | 站点图标 |
+| `icons.svg` | `/` | 站点图标 |
 
 ## 与 `public/` 的分工
 

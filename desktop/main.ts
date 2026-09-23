@@ -81,9 +81,13 @@ import {
 // Electron main process entry. dev mode: esbuild hits desktop-dist/main.mjs,dist/ in the codebase root;
 // Packaging form: dist/, resonance-bundle, chrome-headless-shell use extraResources.
 // The V8 heap ceiling is raised in desktop/bootstrap.ts, which runs before this bundle loads.
+const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST_DIR = app.isPackaged
   ? join(process.resourcesPath, 'dist')
-  : join(fileURLToPath(new URL('..', import.meta.url)), 'dist');
+  : join(REPO_ROOT, 'dist');
+// Packaged builds take the icon from the bundle (electron-builder mac.icon); a dev
+// launch runs node_modules' Electron.app, whose Dock icon is Electron's own.
+const DEV_DOCK_ICON = join(REPO_ROOT, 'assets/branding/video-studio-icon-mac.png');
 const PRELOAD_PATH = join(dirname(fileURLToPath(import.meta.url)), 'preload.cjs');
 
 // CC_SMOKE=1: No window smoke - start the embedded server, load the page, explore /api/keys, and return the code 0/1 according to the result.
@@ -328,6 +332,7 @@ function registerDesktopHandlers(trustedOrigin: string): void {
 
 async function boot(): Promise<void> {
   await app.whenReady();
+  if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(DEV_DOCK_ICON);
   if (app.isPackaged) {
     const missing = missingRuntimeAssets(packagedRuntimeAssetChecks({
       resourcesPath: process.resourcesPath,

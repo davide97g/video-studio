@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- video-studio app icon: a play button split by the playhead over two timeline clips.
+       Source of truth for every icon asset; regenerate them with `npm run icon:build`. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262b4d"/>
+      <stop offset="1" stop-color="#0c0e1a"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8a4c"/>
+      <stop offset="1" stop-color="#ff3d5a"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <clipPath id="left"><rect x="0" y="0" width="489" height="1024"/></clipPath>
+    <clipPath id="right"><rect x="535" y="0" width="489" height="1024"/></clipPath>
+  </defs>
+  <g filter="url(#shadow)">
+    <rect x="100" y="100" width="824" height="824" rx="184" fill="url(#bg)"/>
+    <rect x="100" y="100" width="824" height="824" rx="184" fill="url(#sheen)"/>
+    <rect x="101.5" y="101.5" width="821" height="821" rx="182.5" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="3"/>
+  </g>
+  <!-- play button, split by the cut -->
+  <g fill="url(#play)" stroke="url(#play)" stroke-width="56" stroke-linejoin="round">
+    <path clip-path="url(#left)" d="M420 318 L420 622 L688 470 Z"/>
+    <path clip-path="url(#right)" d="M420 318 L420 622 L688 470 Z"/>
+  </g>
+  <!-- timeline clips -->
+  <rect x="300" y="706" width="176" height="44" rx="22" fill="#8f98ff" fill-opacity="0.85"/>
+  <rect x="548" y="706" width="176" height="44" rx="22" fill="#5ee6c8" fill-opacity="0.85"/>
+  <!-- playhead / razor -->
+  <path d="M484 236 L540 236 L540 262 L512 290 L484 262 Z" fill="#ffffff"/>
+  <rect x="505" y="280" width="14" height="500" rx="7" fill="#ffffff"/>
+</svg>
