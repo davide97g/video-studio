@@ -10,7 +10,12 @@ import {
   TRANSCRIPTION_LANGUAGE_KEY,
   setPreferredTranscriptionProvider,
 } from '../../transcript/provider';
-import { isTranscriptionProviderId } from '../../transcript/types';
+import {
+  DEFAULT_TRANSCRIPTION_DIARIZATION,
+  DEFAULT_TRANSCRIPTION_LANGUAGE,
+  DEFAULT_TRANSCRIPTION_PROVIDER,
+  isTranscriptionProviderId,
+} from '../../transcript/types';
 import { setAutoTranscribeIngest } from '../../transcript/provider';
 import { FieldRow, ON, VendorPane, WARN, type FieldCtx } from './settingsVendorPane';
 import { useCodexSettings } from './useCodexSettings';
@@ -80,16 +85,16 @@ function useKeyStatus(): {
 /** Keep runtime transcription preferences in sync with server-saved settings. */
 function syncTranscriptionPreferences(models: Record<string, string>): void {
   try {
-    localStorage.setItem(TRANSCRIPTION_LANGUAGE_KEY, models.TRANSCRIPTION_LANGUAGE?.trim() || 'zh');
-    localStorage.setItem(
-      TRANSCRIPTION_DIARIZATION_KEY,
-      models.TRANSCRIPTION_DIARIZATION === '0' ? '0' : '1',
-    );
+    localStorage.setItem(TRANSCRIPTION_LANGUAGE_KEY, models.TRANSCRIPTION_LANGUAGE?.trim() || DEFAULT_TRANSCRIPTION_LANGUAGE);
+    const diarize = models.TRANSCRIPTION_DIARIZATION
+      ? models.TRANSCRIPTION_DIARIZATION !== '0'
+      : DEFAULT_TRANSCRIPTION_DIARIZATION;
+    localStorage.setItem(TRANSCRIPTION_DIARIZATION_KEY, diarize ? '1' : '0');
   } catch {
     // Best-effort; runtime language and diarization defaults remain in effect.
   }
   const provider = models.PREFERRED_TRANSCRIPTION_PROVIDER;
-  setPreferredTranscriptionProvider(isTranscriptionProviderId(provider) ? provider : 'assemblyai');
+  setPreferredTranscriptionProvider(isTranscriptionProviderId(provider) ? provider : DEFAULT_TRANSCRIPTION_PROVIDER);
   const ingest = models.AUTO_TRANSCRIBE_INGEST;
   if (ingest === 'off' || ingest === 'local' || ingest === 'all') setAutoTranscribeIngest(ingest);
 }
@@ -97,7 +102,7 @@ function syncTranscriptionPreferences(models: Record<string, string>): void {
 /** Keep the runtime ASR model tier in sync with the saved setting ('' → auto). */
 function syncLocalAsrModel(saved: string | undefined): void {
   try {
-    if (saved === 'tiny' || saved === 'base' || saved === 'small' || saved === 'medium' || saved === '') {
+    if (saved === 'tiny' || saved === 'base' || saved === 'small' || saved === 'medium' || saved === 'large-v3-turbo' || saved === '') {
       localStorage.setItem('cc.asrModel', saved ?? '');
     }
   } catch {

@@ -14,6 +14,12 @@ import { execSearchMedia } from './media-search';
 
 type Args = Record<string, unknown>;
 
+/** Optional per-call ASR language ("it", "en", "auto"…); omitted = Settings. */
+function languageOption(args: Args): { languageCode?: string } {
+  const language = typeof args.language === 'string' ? args.language.trim().toLowerCase() : '';
+  return language ? { languageCode: language } : {};
+}
+
 // normalize / findPhrase live in transcript-find.ts (shared with the find_transcript
 // executor and manage_markers' transcriptSegments anchoring).
 
@@ -135,7 +141,7 @@ async function manageTranscript(args: Args, ctx: AgentContext, track: TrackId, a
       const r = await transcribePath(
         it.src,
         (note) => { if (note) ctx.onToolProgress?.(note); },
-        {},
+        languageOption(args),
         provider,
       );
       ctx.commands.setItemTranscript(it.id, r.words);
@@ -292,7 +298,7 @@ export async function execTranscriptTool(name: string, args: Args, ctx: AgentCon
             continue;
           }
           try {
-            const r = await transcribePath(it.src!, (note) => { if (note) ctx.onToolProgress?.(note); }, {}, provider);
+            const r = await transcribePath(it.src!, (note) => { if (note) ctx.onToolProgress?.(note); }, languageOption(args), provider);
             ctx.commands.setItemTranscript(it.id, r.words);
             results.push({ itemId: it.id, words: r.words.length, text: r.text.slice(0, 200) });
           } catch (transcribeError) {

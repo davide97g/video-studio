@@ -4,6 +4,7 @@
 // browser sees booleans only (keyStatus / caps). NON_SECRET_NAMES allows model ids
 // and vendor routing in keyStatus().models so the settings UI can edit them.
 import { readFile } from "node:fs/promises";
+import { DEFAULT_TRANSCRIPTION_PROVIDER } from "../shared/transcription-defaults.ts";
 import { atomicWriteFile } from "./plugins/project-store-durable.ts";
 import { AI_SDK_BASE_URL_FORMAT, resolveLlmBaseUrl } from "./llm-config.ts";
 import { decodePersistedEnvValue, mergeEnvText } from "./env-text.ts";
@@ -177,7 +178,8 @@ export function computeCaps(): Caps {
       has("FREESOUND_API_KEY") ||
       has("FIRECRAWL_API_KEY"),
     transcription:
-      getKey("PREFERRED_TRANSCRIPTION_PROVIDER") === "local" ||
+      // Fork: unset provider means the local default (shared/transcription-defaults.ts).
+      (getKey("PREFERRED_TRANSCRIPTION_PROVIDER") || DEFAULT_TRANSCRIPTION_PROVIDER) === "local" ||
       has("ASSEMBLYAI_API_KEY") ||
       (getKey("PREFERRED_TRANSCRIPTION_PROVIDER") === "openai" && has("OPENAI_API_KEY")) ||
       (getKey("PREFERRED_TRANSCRIPTION_PROVIDER") === "mistral" && has("LLM_MISTRAL_API_KEY")) ||

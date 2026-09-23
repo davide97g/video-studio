@@ -133,6 +133,9 @@ export default defineConfig(({ mode }) => {
     // ONLY — no key value is ever exposed to the browser.
     define: {
       __APP_VERSION__: JSON.stringify(appPackage.version),
+      // Fork: local-VAD silence removal is part of the rough-cut workflow, so it
+      // is on unless the env says otherwise (a stored UI choice still wins).
+      'import.meta.env.VITE_ENABLE_VAD_SILENCE_REMOVAL': JSON.stringify(env.VITE_ENABLE_VAD_SILENCE_REMOVAL ?? 'true'),
       __CONFIGURED_CAPS__: JSON.stringify({
         image: Boolean(imageKey || geminiKey || minimaxKey || falKey),
         voice: Boolean((doubaoAppId && doubaoAccessKey) || elevenKey || minimaxKey),
@@ -140,7 +143,8 @@ export default defineConfig(({ mode }) => {
         music: Boolean(murekaKey || minimaxKey),
         sound: Boolean(elevenKey),
         stock: Boolean(pexelsKey || pixabayKey || unsplashKey || freesoundKey),
-        transcription: Boolean(aaiKey),
+        // Fork: on-device Whisper is the default provider and needs no key.
+        transcription: true,
         sandbox: Boolean(e2bKey),
         web: Boolean(firecrawlKey),
       }),
