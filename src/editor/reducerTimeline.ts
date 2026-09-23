@@ -1,4 +1,5 @@
-import type { TimelineState } from './types';
+import type { TimelineItem, TimelineState } from './types';
+import { clipOwnedWords } from './clipTranscriptWindow';
 import { selectedIdsOf } from './types';
 import { fitTimelineItems } from './clipFit';
 import { reconcileTransitions } from './transitionReconcile';
@@ -42,7 +43,17 @@ function applyAction(s: TimelineState, a: Action): TimelineState {
       const atFrame = Math.round(a.atFrame);
       if (atFrame <= item.startFrame
         || atFrame >= item.startFrame + item.durationInFrames) return s;
-      const [left, right] = splitTimelineItem(s, item, atFrame, a.newId);
+      const [splitLeft, splitRight] = splitTimelineItem(s, item, atFrame, a.newId);
+      // Fork: the transcript partition walks the word stream from the first word,
+      // which misplaces words on a video piece whose source in-point is past it;
+      // each video half owns exactly the words in its own media window instead.
+      const ownWords = (piece: TimelineItem): TimelineItem => (
+        piece.kind === 'video' && item.transcript?.length && !item.deletedWordIdx?.length
+          ? { ...piece, transcript: clipOwnedWords(piece, item.transcript, s.fps) }
+          : piece
+      );
+      const left = ownWords(splitLeft);
+      const right = ownWords(splitRight);
       return remapSplitTimelineCaptionReferences({
         ...s,
         items: s.items.flatMap((candidate) => candidate.id === a.id ? [left, right] : [candidate]),

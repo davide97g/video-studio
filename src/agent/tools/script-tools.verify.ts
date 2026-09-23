@@ -76,16 +76,30 @@ assert.doesNotMatch(scopedRead.md, new RegExp(`## ${visualAlias}`));
 const draft = makeDraft(doc);
 const compressed = scopedRead.md.replace('[silence=0.7s]', '[silence=0.7s→0.2s]');
 applyScript(draft.getState, draft.commands, compressed, { trackId: 'track_v1' });
-assert.equal(draft.getState().items.find((item) => item.id === 'speech')?.gapCapsMs?.['1'], 200);
+// Fork: on video the capped pause is cut for real: 700ms gap → 200ms, clip 30f shorter... via a split.
+const speechPieces = draft.getState().items.filter((item) => item.track === 'track_v1' && item.kind === 'video');
+assert.equal(speechPieces.length, 2, 'pause compression splits the video clip');
+assert.equal(speechPieces.reduce((sum, item) => sum + item.durationInFrames, 0), 39 - 15, '500ms of the pause is cut');
 assert.deepEqual(
   draft.getState().items.find((item) => item.id === 'visual'),
   timeline.items.find((item) => item.id === 'visual'),
 );
 
-const afterCompression = serializeTimeline(draft.getState(), { trackId: 'track_v1' });
-const deleteWord = afterCompression.md.replace('[s1] Hello world.', '[s1] ~~Hello~~ world.');
-applyScript(draft.getState, draft.commands, deleteWord, { trackId: 'track_v1' });
-assert.deepEqual(draft.getState().items.find((item) => item.id === 'speech')?.deletedWordIdx, [0]);
+// Fork: once cut, a video clip is several same-name pieces, which Script v1
+// does not model; strikes and pause caps therefore go in one apply on the
+// uncut clip (the yt-rough-cut order). Strike + compress on a fresh draft:
+const cutDraft = makeDraft(doc);
+const strikeAndCompress = scopedRead.md
+  .replace('[silence=0.7s]', '[silence=0.7s→0.2s]')
+  .replace(/\bHello\b/, '~~Hello~~');
+assert.notEqual(strikeAndCompress, scopedRead.md, 'the strike edit applies');
+applyScript(cutDraft.getState, cutDraft.commands, strikeAndCompress, { trackId: 'track_v1' });
+const speechAfterCut = cutDraft.getState().items.filter((item) => item.track === 'track_v1' && item.kind === 'video');
+assert.ok(speechAfterCut.every((item) => !item.transcript?.some((word) => word.text === 'Hello')), 'struck word is cut away');
+assert.ok(speechAfterCut.some((item) => item.transcript?.some((word) => word.text === 'world.')), 'kept word survives with its piece');
+assert.ok(speechAfterCut.reduce((sum, item) => sum + item.durationInFrames, 0) < 39 - 15, 'struck word and capped pause are removed');
+assert.equal(Math.min(...speechAfterCut.map((item) => item.startFrame)), 0, 'remaining pieces ripple to the start');
+assert.equal(cutDraft.getState().items.find((item) => item.id === 'visual')?.startFrame, 12);
 assert.equal(draft.getState().items.find((item) => item.id === 'visual')?.startFrame, 12);
 
 const ctx: AgentContext = {

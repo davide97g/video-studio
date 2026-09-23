@@ -84,7 +84,10 @@ const talk = short.items.find((it) => it.id === 'talk')!;
 
 // 切点落在词边界,保留词的文本/时间戳一字未改;外侧词由 deletedWordIdx 标记。
 assert.strictEqual(talk.transcript!.length, 8, '转写词一条不删(仅标记删除),词↔帧仍成对');
-assert.deepStrictEqual([...(talk.deletedWordIdx ?? [])].sort((a, b) => a - b), [0, 1, 7], '高光外的词(0,1,7)被标记删除');
+// Fork: a video clip is trimmed to its media window instead of word-marked, so
+// the picture really starts at the highlight (source frame 30).
+assert.deepStrictEqual(talk.deletedWordIdx ?? [], [], 'video highlight is a media trim, not word marks');
+assert.strictEqual(talk.srcInFrame, 30, 'video resumes at the highlight start in the source');
 assert.strictEqual(talk.transcript![2].text, 'this', '保留词文本未改');
 assert.strictEqual(talk.transcript![2].start, 1000, '保留词起点 ms 未改');
 assert.strictEqual(talk.transcript![6].end, 3000, '保留词终点 ms 未改');

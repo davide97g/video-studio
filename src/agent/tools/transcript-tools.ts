@@ -353,7 +353,16 @@ export async function execTranscriptTool(name: string, args: Args, ctx: AgentCon
       const removeFillers = selection.fillers;
       let fillersRemoved = 0;
       const actions: Action[] = [];
-      for (const it of clips) {
+      // Fork: on video, word marks never cut the picture, so fillers are cut as
+      // real edits (commands.deleteWords → videoWordCuts); pause rules are
+      // audio-only here — remove_silence handles video silences.
+      const videoClips = clips.filter((it) => it.kind === 'video');
+      for (const it of videoClips) {
+        const fillers = removeFillers ? fillerIndices(it.transcript!) : [];
+        fillersRemoved += fillers.length;
+        if (fillers.length) ctx.commands.deleteWords(it.id, fillers);
+      }
+      for (const it of clips.filter((clip) => clip.kind !== 'video')) {
         const fillers = removeFillers ? fillerIndices(it.transcript!) : [];
         fillersRemoved += fillers.filter((index) => !(it.deletedWordIdx ?? []).includes(index)).length;
         if (selection.silence && silenceRule) {

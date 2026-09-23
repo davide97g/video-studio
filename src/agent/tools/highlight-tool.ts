@@ -283,14 +283,20 @@ function trimCopyToHighlight(
 
   // 1) Transcribe clip: delete words other than highlights ("delete text = delete video", word ↔ frame consistency is guaranteed by this mechanism),
   //    The reserved words are played in order, and then the whole pan is moved to frame 0 so that the short video starts from the highlight.
-  const outside: number[] = [];
-  for (let i = 0; i < wordCount; i++) if (i < hl.startWordIndex || i > hl.endWordIndex) outside.push(i);
-  if (outside.length) ctx.commands.deleteWords(transcribedId, outside);
-  ctx.commands.moveItem(transcribedId, { startFrame: 0 });
+  // Fork: a video clip plays its media window, so it is trimmed like any other
+  // media clip in step 2 (srcInFrame advances to the highlight); word marks
+  // would have left it showing the source from frame 0.
+  const transcribedIsVideo = snapshot.find((it) => it.id === transcribedId)?.kind === 'video';
+  if (!transcribedIsVideo) {
+    const outside: number[] = [];
+    for (let i = 0; i < wordCount; i++) if (i < hl.startWordIndex || i > hl.endWordIndex) outside.push(i);
+    if (outside.length) ctx.commands.deleteWords(transcribedId, outside);
+    ctx.commands.moveItem(transcribedId, { startFrame: 0 });
+  }
 
   // 2) The rest of the clips: intersect with [spanStart,spanEnd) - delete without overlap, crop and translate with -spanStart.
   for (const it of snapshot) {
-    if (it.id === transcribedId) continue;
+    if (it.id === transcribedId && !transcribedIsVideo) continue;
     const itemEnd = it.startFrame + it.durationInFrames;
     const oStart = Math.max(it.startFrame, spanStart);
     const oEnd = Math.min(itemEnd, spanEnd);

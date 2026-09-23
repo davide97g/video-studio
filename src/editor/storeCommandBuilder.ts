@@ -1,5 +1,6 @@
 import { copyTranscriptIdentity } from '../transcript/identity';
 import { nativeDurationFor } from '../templates/native/registry';
+import { planVideoWordCuts } from './videoWordCuts';
 import type { AtomicAction, ProjectDispatch } from './reduce';
 import { maxOrder, projectReduce } from './reduce';
 import { sourceRevisionOf } from './mediaSourceRevision';
@@ -54,6 +55,14 @@ export function buildCommands(dispatch: ProjectDispatch, getDoc: () => ProjectDo
   const dispatchWithTracks = (action: AtomicAction, label: string): void => {
     const pending = takePendingTrackCreates();
     dispatch(pending.length ? { type: 'batch', label, actions: [...pending, action] } : action);
+  };
+  /** Dispatch real cuts for word edits on a video clip; false = not applicable. */
+  const cutVideo = (id: string, idxs: number[], gapCapsMs?: Record<string, number>): boolean => {
+    const state = activeTimeline(getDoc());
+    const cuts = planVideoWordCuts(state.items.find((it) => it.id === id), idxs, state.fps, () => uid('item'), gapCapsMs);
+    if (!cuts) return false;
+    if (cuts.length) dispatch({ type: 'batch', actions: cuts, label: 'Cut words' });
+    return true;
   };
   const pickTrack = (ref: TrackId | undefined, kind: TrackKind): TrackId => {
     const state = activeTimeline(getDoc());
@@ -442,8 +451,13 @@ export function buildCommands(dispatch: ProjectDispatch, getDoc: () => ProjectDo
       setItemTranscript: (id, words) => dispatch({ type: 'setItemTranscript', id, words }),
       setAssetTranscription: (id, patch) => dispatch({ type: 'pool.setTranscription', id, patch }),
       setItemVariants: (id, variants) => dispatch({ type: 'setItemVariants', id, variants }),
-      toggleWord: (id, idx) => dispatch({ type: 'toggleWord', id, idx }),
-      deleteWords: (id, idxs) => dispatch({ type: 'deleteWords', id, idxs }),
+      // Striking words / capping pauses on a video clip cuts it for real (videoWordCuts);
+      // restoring an already-cut word is not possible there, so only strikes cut.
+      toggleWord: (id, idx) => {
+        const struck = activeTimeline(getDoc()).items.find((it) => it.id === id)?.deletedWordIdx?.includes(idx);
+        if (struck || !cutVideo(id, [idx])) dispatch({ type: 'toggleWord', id, idx });
+      },
+      deleteWords: (id, idxs) => { if (!cutVideo(id, idxs)) dispatch({ type: 'deleteWords', id, idxs }); },
       cleanScript: (id, opts) => dispatch({
         type: 'cleanScript',
         id,
@@ -452,7 +466,9 @@ export function buildCommands(dispatch: ProjectDispatch, getDoc: () => ProjectDo
         gapCapsMs: opts.gapCapsMs,
         replaceGapCaps: opts.replaceGapCaps,
       }),
-      setGapCap: (id, afterWordIndex, maxMs) => dispatch({ type: 'setGapCap', id, afterWordIndex, maxMs }),
+      setGapCap: (id, afterWordIndex, maxMs) => {
+        if (maxMs === null || !cutVideo(id, [], { [afterWordIndex]: maxMs })) dispatch({ type: 'setGapCap', id, afterWordIndex, maxMs });
+      },
       setTranscriptPlayOrder: (id, playOrder) => dispatch({ type: 'setTranscriptPlayOrder', id, playOrder }),
       reorderTrackItems: (track, orderedIds, starts) => dispatch({ type: 'reorderTrackItems', track, orderedIds, starts }),
       clearEdits: (id) => dispatch({ type: 'clearEdits', id }),
