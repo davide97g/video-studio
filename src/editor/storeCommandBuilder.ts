@@ -1,4 +1,5 @@
 import { copyTranscriptIdentity } from '../transcript/identity';
+import { nativeDurationFor } from '../templates/native/registry';
 import type { AtomicAction, ProjectDispatch } from './reduce';
 import { maxOrder, projectReduce } from './reduce';
 import { sourceRevisionOf } from './mediaSourceRevision';
@@ -188,7 +189,7 @@ export function buildCommands(dispatch: ProjectDispatch, getDoc: () => ProjectDo
         const item = {
           id: uid('item'),
           track: pickTrack(at?.track, 'video'),
-          durationInFrames: tpl.durationInFrames,
+          durationInFrames: nativeDurationFor(tpl.code, tpl.props) ?? tpl.durationInFrames,
           kind: 'motion-graphic' as const,
           templateId: tpl.id,
           name: tpl.name,

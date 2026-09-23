@@ -60,15 +60,22 @@ function execTemplateCatalog(name: string, args: Args, ctx: AgentContext): unkno
       .slice(0, 15)
       .map((template) => ({ name: template.name, category: template.category }));
   }
-  const query = String(args.templateName ?? '').toLowerCase();
-  const matches = ctx.templates.filter((template) => template.name.toLowerCase().includes(query));
-  if (!matches.length) return { error: `no template matching "${args.templateName}"`, available: ctx.templates.map((template) => template.name) };
-  const template = matches[0];
+  const query = String(args.templateName ?? '').toLowerCase().trim();
+  // Exact name first, then prefix, then substring: "Chapter Card" must not
+  // resolve to whichever "… Chapter Card" happens to be listed first.
+  const named = (test: (name: string) => boolean) => ctx.templates.find((template) => test(template.name.toLowerCase()));
+  const template = named((name) => name === query) ?? named((name) => name.startsWith(query)) ?? named((name) => name.includes(query));
+  if (!template) return { error: `no template matching "${args.templateName}"`, available: ctx.templates.map((candidate) => candidate.name) };
   const state = ctx.getState();
   const track = resolveTrackId(state, args.track ?? 'V1', 'video') ?? defaultTrackId(state, 'video');
   if (!track) return { error: 'no video track; create one with edit_track first' };
   const startFrame = typeof args.startFrame === 'number' ? args.startFrame : undefined;
-  ctx.commands.addMotionGraphic(template, { track, startFrame, ripple: args.ripple === true });
+  // Optional initial props (validated keys only) so prop-sized templates get the right length up front.
+  const allowed = new Set(template.propSchema.map((prop) => prop.key));
+  const props = args.props && typeof args.props === 'object' && !Array.isArray(args.props)
+    ? Object.fromEntries(Object.entries(args.props as Record<string, unknown>).filter(([key]) => allowed.has(key)))
+    : {};
+  ctx.commands.addMotionGraphic({ ...template, props: { ...template.props, ...props } }, { track, startFrame, ripple: args.ripple === true });
   return { ok: true, added: template.name, trackId: track, track: trackAlias(ctx.getState(), track) };
 }
 

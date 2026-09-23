@@ -21,6 +21,7 @@ import {
   useCurrentFrame, useVideoConfig, interpolate, interpolateColors,
   spring, Easing, random, Img as RemotionImg, Video, Audio, Sequence, AbsoluteFill, staticFile,
 } from 'remotion';
+import { NATIVE_CODE_PREFIX } from './templates/native/types';
 
 export type MgItem = { props: Record<string, unknown>; width: number; height: number };
 export type MgComponent = React.FC<{ item: MgItem }>;
@@ -164,6 +165,13 @@ async function compileUncached(code: string): Promise<MgComponent> {
 export function prepareTemplate(code: string): Promise<MgComponent> {
   const compiled = cache.get(code);
   if (compiled) return Promise.resolve(compiled);
+  if (code.startsWith(NATIVE_CODE_PREFIX)) {
+    try {
+      return Promise.resolve(nativeComponent(code));
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
   const inFlight = pending.get(code);
   if (inFlight) return inFlight;
   const promise = compileUncached(code).then(
@@ -184,6 +192,26 @@ export function prepareTemplate(code: string): Promise<MgComponent> {
 /** Synchronous render path. Call prepareTemplate() at a readiness boundary first. */
 export function getCompiledTemplate(code: string): MgComponent {
   const compiled = cache.get(code);
-  if (!compiled) throw new Error('template: 尚未完成编译');
-  return compiled;
+  if (compiled) return compiled;
+  // Bundled native templates need no compile step, so render paths that skip
+  // the readiness gate (thumbnails, headless render) still resolve them.
+  if (code.startsWith(NATIVE_CODE_PREFIX)) return nativeComponent(code);
+  throw new Error('template: 尚未完成编译');
+}
+
+// Bundled React components referenced as `native:<id>`; never evaluated. The
+// resolver is registered by render entry points (templates/native/register.ts)
+// so server/CLI code that only validates templates never loads components.
+type NativeTemplateResolver = (code: string) => MgComponent | null;
+let nativeResolver: NativeTemplateResolver | null = null;
+
+export function registerNativeTemplates(resolver: NativeTemplateResolver): void {
+  nativeResolver = resolver;
+}
+
+function nativeComponent(code: string): MgComponent {
+  const component = nativeResolver?.(code);
+  if (!component) throw new Error(`template: unknown native template ${code}`);
+  cache.set(code, component);
+  return component;
 }

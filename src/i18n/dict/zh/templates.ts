@@ -209,4 +209,6 @@ export default {
   'Vertical timeline animation': '垂直时间轴动画',
   'White bold serif text slide-in reveal animation': '白色粗衬线文字滑入动画',
   'Work-Life — Style Showcase HQ': '工作与生活 · 风格总览 HQ',
+  // Fork native templates (src/templates/native).
+  'Hand-written Chapter Card': '手写章节卡',
 } as Record<string, string>;

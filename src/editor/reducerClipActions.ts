@@ -2,6 +2,7 @@ import type { TimelineItem, TimelineState } from './types';
 import { trackEnd } from './types';
 import { hasOperationalTranscript } from '../transcript/types';
 import { capFade } from './clipFit';
+import { nativeDurationFor } from '../templates/native/registry';
 import { scaleItemKeyframes, upsertKeyframe } from './keyframes';
 import { timelineFramesToSourceFrames } from './sourceLimit';
 import { coerceKeyframeValue, supportsKeyframeProperty } from './keyframeRegistry';
@@ -48,14 +49,22 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
         selectedIds: [item.id],
       };
     }
-    case 'updateProps':
+    case 'updateProps': {
       if (lockedItem(s, a.id)) return s;
-      return {
+      const before = s.items.find((it) => it.id === a.id);
+      const next = {
         ...s,
         items: s.items.map((it) =>
           it.id === a.id ? { ...it, props: { ...it.props, ...a.patch } } : it,
         ),
       };
+      // Prop-sized native templates (chapter cards) follow their content length,
+      // unless the clip was trimmed by hand away from its automatic length.
+      const oldAuto = before && nativeDurationFor(before.code, before.props);
+      const newAuto = before && nativeDurationFor(before.code, { ...before.props, ...a.patch });
+      if (!before || !oldAuto || !newAuto || newAuto === oldAuto || before.durationInFrames !== oldAuto) return next;
+      return applyClipAction(next, { type: 'retime', id: a.id, durationInFrames: newAuto }) ?? next;
+    }
     case 'relinkTimelineItem': {
       const target = s.items.find((item) => item.id === a.id);
       if (!target || s.tracks?.[target.track]?.locked || !isRelinkableMediaKind(target.kind)) return s;

@@ -25,10 +25,11 @@ export const CORE_TOOL_SCHEMAS: AgentToolSchema[] = [
     input_schema: {
       type: 'object',
       properties: {
-        templateName: { type: 'string', description: 'Template name (fuzzy match against list_templates).' },
+        templateName: { type: 'string', description: 'Template name: exact match wins, then prefix, then substring (see list_templates).' },
         track: { type: 'string', description: 'Current video-track alias or stable id (default V1).' },
         startFrame: { type: 'number', description: 'Optional exact start frame; omit to append.' },
         ripple: { type: 'boolean', description: 'Insert-edit: push same-track clips at/after startFrame right to make room.' },
+        props: { type: 'object', description: 'Optional initial props (template schema keys only). Chapter Card sizes its length from title/variant/mark, so pass them here.' },
       },
       required: ['templateName'],
     },

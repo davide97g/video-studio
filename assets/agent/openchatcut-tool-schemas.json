@@ -63,7 +63,7 @@
         "properties": {
           "templateName": {
             "type": "string",
-            "description": "Template name (fuzzy match against list_templates)."
+            "description": "Template name: exact match wins, then prefix, then substring (see list_templates)."
           },
           "track": {
             "type": "string",
@@ -76,6 +76,10 @@
           "ripple": {
             "type": "boolean",
             "description": "Insert-edit: push same-track clips at/after startFrame right to make room."
+          },
+          "props": {
+            "type": "object",
+            "description": "Optional initial props (template schema keys only). Chapter Card sizes its length from title/variant/mark, so pass them here."
           }
         },
         "required": [
@@ -457,7 +461,7 @@
     },
     {
       "name": "transcribe_track",
-      "description": "Transcribe the audio/video clips on a track, attach normalized transcript data, and include word/speaker detail when the provider returns it. Uses the provider selected in Settings (AssemblyAI by default) unless provider is explicitly supplied. Required before find_transcript / clean_script / delete_text / captions when a clip has no transcript yet.",
+      "description": "Transcribe the audio/video clips on a track, attach normalized transcript data, and include word/speaker detail when the provider returns it. Uses the provider selected in Settings (on-device local Whisper, Italian, by default) unless provider is explicitly supplied. Required before find_transcript / clean_script / delete_text / captions when a clip has no transcript yet.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -478,6 +482,10 @@
               "cartesia"
             ],
             "description": "Optional configured provider override. Omit to use the provider selected in Settings."
+          },
+          "language": {
+            "type": "string",
+            "description": "Optional spoken-language code (it, en, auto…). Omit to use the language selected in Settings."
           }
         }
       }
@@ -704,6 +712,10 @@
               "cartesia"
             ],
             "description": "retry_transcription: optional configured provider override, same values as transcribe_track. Omit to use the provider selected in Settings."
+          },
+          "language": {
+            "type": "string",
+            "description": "retry_transcription: optional spoken-language code (it, en, auto…), same as transcribe_track."
           },
           "wordIndex": {
             "type": "number",

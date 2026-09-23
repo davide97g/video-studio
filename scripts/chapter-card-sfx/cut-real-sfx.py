@@ -1,5 +1,6 @@
-"""Cut single strokes from the CC0 marker recordings in public/sfx/real/
-into short clips in public/sfx/ for the chapter-card text animation.
+"""Cut single strokes from the CC0 marker recordings in scripts/chapter-card-sfx/real/
+into short clips in assets/sfx/chapter-card/ for the chapter-card text animation.
+Run from the repo root: npm run sfx:chapter-card
 
 Times come from stroke detection on the source files (see git history).
 Each cut gets a tiny pre-roll, soft fades, a gentle high-shelf cut to tame
@@ -8,8 +9,8 @@ the brightness, and is peak-normalized so clips sit at the same level.
 import re
 import subprocess
 
-SRC = "public/sfx/real"
-OUT = "public/sfx"
+SRC = "scripts/chapter-card-sfx/real"
+OUT = "assets/sfx/chapter-card"
 PEAK_DB = -12
 SOFTEN = "highshelf=f=6500:g=-5,lowpass=f=12000"
 

@@ -2,6 +2,7 @@ import templatesJson from '../../assets/templates/openchatcut-templates.json';
 import socialShortsJson from '../../assets/templates/social-shorts-templates.json';
 import kouboScenesJson from '../../assets/templates/koubo-scenes-templates.json';
 import type { Tpl } from '../types';
+import { nativeTemplateRecords } from '../templates/native/registry';
 import type { TimelineState } from './types';
 
 // The template library + the first-run seed project. Shared by the loader shell
@@ -13,6 +14,8 @@ export const TEMPLATES = [
   ...(templatesJson as Tpl[]),
   ...(socialShortsJson as Tpl[]),
   ...(kouboScenesJson as Tpl[]),
+  // Fork: bundled React templates (chapter cards etc.), see src/templates/native.
+  ...nativeTemplateRecords(),
 ];
 
 const pick = (name: string): Tpl => TEMPLATES.find((t) => t.name.includes(name)) ?? TEMPLATES[0];
